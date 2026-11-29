@@ -19,7 +19,7 @@ The controller is designed and tested in simulation first. The C control code th
 | --- | --- |
 | [`sim/`](sim/) | Physics model, controllers, simulation, analysis tools (Python) |
 | [`firmware/`](firmware/) | ESP-IDF firmware (C, FreeRTOS); `components/` hold host-testable control code |
-| [`dashboard/`](dashboard/) | Web Bluetooth page for live telemetry and tuning |
+| [`dashboard/`](dashboard/) | Web Bluetooth page for live telemetry and tuning (stretch goal; v1 uses USB serial) |
 | [`cad/`](cad/) | Chassis plates as code, exported to DXF for laser cutting |
 | [`docs/`](docs/) | Bill of materials, wiring, design notes |
 | [`results/`](results/) | Every measured number, with its raw evidence |
@@ -37,7 +37,7 @@ The C test needs `gcc` on the PATH. The firmware builds with ESP-IDF v6.1 (`idf.
 ## Roadmap
 
 1. Simulation, control library and hardware bring-up
-2. First balance with the cascaded controller, system identification, live tuning over Bluetooth
+2. First balance with the cascaded controller, system identification, live tuning over USB serial
 3. Measurements: loop timing, push recovery, balance quality
 4. LQR from the identified model, compared with the cascaded controller on the same tests
 5. A custom PCB to replace the wiring

@@ -6,4 +6,4 @@ A single static web page that connects to the robot over Bluetooth Low Energy (W
 - change controller gains without reflashing
 - drive the robot with an on-screen joystick
 
-Web Bluetooth needs Chrome or Edge (desktop or Android) and a secure origin, so the page is served from GitHub Pages. Built in milestone 2.
+Web Bluetooth needs Chrome or Edge (desktop or Android) and a secure origin, so the page is served from GitHub Pages. A stretch goal after the first version, which tunes and logs over USB serial.
