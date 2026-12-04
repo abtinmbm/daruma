@@ -8,6 +8,7 @@ dependencies = [
     "numpy>=2.1",
     "scipy>=1.14",
     "control>=0.10.1",
+    "ezdxf>=1.4",
 ]
 
 [dependency-groups]
