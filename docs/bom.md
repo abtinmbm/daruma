@@ -2,6 +2,14 @@
 
 Prices are CAD before tax. Stock, price and delivery date were checked on the store pages on November 24, 2026 (Amazon.ca and Digi-Key prices re-checked November 29: unchanged), for delivery to Richmond Hill, ON. Rule for every line: in stock, delivered by December 12, and a part commonly used in two-wheeled balancing robots. Two online stores (Amazon.ca, Digi-Key) plus a local hardware or auto store.
 
+## Status (December 3, 2026)
+
+- **Arrived:** items 1–7 (ESP32 boards, both motor kits, NiMH cells and charger, battery holder, IMU, both drivers, regulator) and item 8, the switch (bought on Amazon.ca instead of locally).
+- **Owned:** item 13, the foam tape.
+- **Still to buy (local):** items 9–12 and 13a: fuse holder + 5 A fuse, M3 × 40 and M3 × 10 screws with nyloc nuts, M2.5 screws + nylon spacers, red/black wire, 6.3 mm spade connectors. Screw sizes are confirmed after the bracket and IMU holes are measured.
+- **Later:** item 14, the plates, are cut once the CAD is drawn from the measured parts.
+- **Check:** the owned capacitors are labelled ≥ 16 V. If any aren't, buy 25 V ones with the local items.
+
 ## Required
 
 ### Amazon.ca (free delivery on these listings)
@@ -25,16 +33,17 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 
 | # | Part | Qty | Notes | CAD |
 |---|---|---|---|---|
-| 8 | Automotive 12 V DC toggle or rocker switch, ≥ 6 A DC | 1 | Main power switch, so the motors can be cut instantly. Check the rating is for DC; many household switches are rated for AC only | ~3–5 |
+| 8 | Illuminated 12 V DC rocker switch, 20 A, 3 spade terminals, snap-in ([Amazon.ca](https://www.amazon.ca/dp/B0CNJPVNNX)), **bought** | 1 | Main power switch, so the motors can be cut instantly. Rated 20 A at 12 V DC (needed: ≥ 6 A DC). The third terminal powers the lamp; identify the terminals with a continuity test before wiring. The panel cutout and clip range are measured for the CAD | 2.00 |
 | 9 | Inline ATC/ATO blade-fuse holder + 5 A fuse | 1 | Protects against a short: a NiMH pack can push tens of amps into a short and melt wires. 5 A is above both motors at their 2 A limits plus the electronics. Standard size, not "mini" | ~5 |
 | 10 | M3 × 40 mm screws + nuts (plate spacers) | ~8 + 16 nuts | Hold the 2–3 plates stacked apart; nuts on both sides of each plate set the spacing. Use nylon-insert lock nuts (nyloc) so motor vibration can't loosen them | ~5 |
 | 11 | M3 × 10 mm screws + nyloc nuts | ~12 | Motor brackets to the bottom plate (the kit's screws hold the motor to its bracket). Check the bracket's hole size on arrival | ~3 |
 | 11a | M2.5 screws + nylon spacers, ~10 mm | 2–4 | Screw the IMU to the plate rigidly (the tilt estimate assumes it moves exactly with the body). Adafruit 4438 mounting holes are 2.5 mm: confirm on the board | ~3 |
 | 12 | 18–20 AWG stranded wire, red + black, ~1 m each | 1 | Battery → fuse → switch → both drivers and the regulator. Breadboard jumpers are too thin for motor current, and motor current must not run through the breadboard | ~5 |
-| 13 | Double-sided foam mounting tape | 1 | Holds the drivers and regulator flat on the plate. Not for the IMU: foam lets it rock relative to the body (item 11a) | ~4 |
+| 13 | Double-sided foam mounting tape | 1 | Holds the drivers and regulator flat on the plate. Not for the IMU: foam lets it rock relative to the body (item 11a) | owned |
+| 13a | 6.3 mm (1/4") insulated female spade connectors for 18–20 AWG wire (red) | ~6 | Connect the power wire to the switch's spade terminals (or solder to the spades instead) | ~3 |
 | 14 | Laser-cut 1/8" acrylic plates (2–3) | — | Cut from the `cad/` file at the university prototyping centre before Dec 19: CA$0.55 per 10 × 10 cm of 1/8" acrylic (price list checked Nov 24), so about 1–2 per plate | ~4 total |
 
-**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 32 + plates about 4 = about CA$195 before tax, plus the Digi-Key shipping fee shown at checkout. Budget cap: CA$225 including shipping.
+**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 26 (switch 2.00 + items 9–12 and 13a about 24) + plates about 4 = about CA$189 before tax, plus the Digi-Key shipping fee shown at checkout. Budget cap: CA$225 including shipping.
 
 ## Optional / later
 
@@ -44,7 +53,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 
 ## Already owned and used
 
-Multimeter, solder kit, electrical tape or heat-shrink, USB-C data cable (for the ESP32; a charge-only cable won't flash it), USB wall adapter (for the battery charger), half-size breadboard (mounted on the robot for v1 wiring), jumper wires (male and female), 40-pin headers, 100 µF and 10 µF electrolytic capacitors (bulk capacitance at each motor driver and at the regulator; must be rated ≥ 16 V, 25 V preferred, for a ~11.6 V fresh pack), 100 nF ceramic capacitors (across motor terminals and the battery-sense divider), resistors (100 kΩ + 10 kΩ battery divider; a 330–470 Ω one, if the kit has it, as a test load for the regulator), buttons (arm/reset), LEDs, buzzer.
+Multimeter, digital calipers, solder kit, electrical tape or heat-shrink, USB-C data cable (for the ESP32; a charge-only cable won't flash it), USB wall adapter (for the battery charger), half-size breadboard (mounted on the robot for v1 wiring), jumper wires (male and female), 40-pin headers, 100 µF and 10 µF electrolytic capacitors (bulk capacitance at each motor driver and at the regulator; must be rated ≥ 16 V, 25 V preferred, for a ~11.6 V fresh pack), 100 nF ceramic capacitors (across motor terminals and the battery-sense divider), resistors (100 kΩ + 10 kΩ battery divider; a 330–470 Ω one, if the kit has it, as a test load for the regulator), buttons (arm/reset), LEDs, buzzer.
 
 ## Why these parts
 
