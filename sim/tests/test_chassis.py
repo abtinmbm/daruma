@@ -135,6 +135,8 @@ def test_dxf_export_round_trips(tmp_path):
         assert max(xs) - min(xs) == pytest.approx(c.PLATE_W)
         assert max(ys) - min(ys) == pytest.approx(c.PLATE_D)
         assert len(msp.query('*[layer=="ENGRAVE"]')) > 0
+        assert all(e.dxf.color == c.CUT_COLOR for e in cut)  # red on the entity, not only by layer
+        assert all(e.dxf.color == c.ENGRAVE_COLOR for e in msp.query('*[layer=="ENGRAVE"]'))
     sheet = ezdxf.readfile(paths[2]).modelspace()
     assert len(sheet.query('*[layer=="CUT"]')) == sum(
         len(ezdxf.readfile(p).modelspace().query('*[layer=="CUT"]')) for p in paths[:2]

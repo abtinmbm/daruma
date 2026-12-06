@@ -206,6 +206,7 @@ def edge_web(shape: Circle | RoundRect, notch: tuple[float, float]) -> float:
 
 
 # ---- DXF ----------------------------------------------------------------------------------------
+_COLOR = {"CUT": CUT_COLOR, "ENGRAVE": ENGRAVE_COLOR}  # set on every entity too, not only by layer
 _Q = math.tan(math.radians(90) / 4)  # bulge of a 90 degree counter-clockwise arc
 
 
@@ -248,22 +249,24 @@ def roundrect_points(s: RoundRect) -> list[tuple[float, float, float]]:
 
 def _add(msp, shape: Circle | RoundRect, layer: str, dx: float, dy: float) -> None:
     if isinstance(shape, Circle):
-        msp.add_circle((shape.x + dx, shape.y + dy), shape.d / 2, dxfattribs={"layer": layer})
+        msp.add_circle((shape.x + dx, shape.y + dy), shape.d / 2, dxfattribs={"layer": layer, "color": _COLOR[layer]})
     else:
         pts = [(x + dx, y + dy, b) for x, y, b in roundrect_points(shape)]
-        msp.add_lwpolyline(pts, format="xyb", close=True, dxfattribs={"layer": layer})
+        msp.add_lwpolyline(pts, format="xyb", close=True, dxfattribs={"layer": layer, "color": _COLOR[layer]})
 
 
 def draw(msp, plate: Plate, dx: float = 0.0, dy: float = 0.0) -> None:
     pts = [(x + dx, y + dy, b) for x, y, b in outline_points(plate.notch)]
-    msp.add_lwpolyline(pts, format="xyb", close=True, dxfattribs={"layer": "CUT"})
+    msp.add_lwpolyline(pts, format="xyb", close=True, dxfattribs={"layer": "CUT", "color": CUT_COLOR})
     for s in plate.cuts:
         _add(msp, s, "CUT", dx, dy)
     for s in plate.engrave:
         _add(msp, s, "ENGRAVE", dx, dy)
     for ax, ay in plate.arrows:  # chevron pointing to the front
         tip, base = (ax + dx, ay + dy), ay + dy - 4
-        msp.add_lwpolyline([(tip[0] - 4, base), tip, (tip[0] + 4, base)], dxfattribs={"layer": "ENGRAVE"})
+        msp.add_lwpolyline(
+            [(tip[0] - 4, base), tip, (tip[0] + 4, base)], dxfattribs={"layer": "ENGRAVE", "color": ENGRAVE_COLOR}
+        )
 
 
 def new_doc() -> ezdxf.document.Drawing:
