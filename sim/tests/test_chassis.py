@@ -75,7 +75,7 @@ def test_parts_do_not_cover_holes_they_must_not(plate):
     """Corner posts stay clear of every part; on the top plate no part sits over a cut except the switch over its own
     cutout and the IMU (on spacers) over its wire hole. The breadboard and drivers may sit over the flush countersunk
     bracket screws."""
-    allowed = {("switch rim", "switch cutout"), ("IMU", "IMU wires")}
+    allowed = {("switch rim", "switch cutout"), ("IMU", "IMU wires"), ("IMU", "IMU M2.5")}
     on_top = {k: v for k, v in plate.footprints.items() if "below" not in k}
     for (name, f), cut in itertools.product(on_top.items(), plate.cuts):
         if cut.what == "bracket M3 countersunk" or (name, cut.what) in allowed:
@@ -101,8 +101,19 @@ def test_imu_is_on_the_front_to_back_centre_line():
     assert c.IMU_POS[1] == 0.0
 
 
-def test_pending_items_are_reported():
-    assert "imu_holes" in c.pending()  # remove this line once the IMU holes are measured and drawn
+def test_imu_holes_sit_under_the_board_and_match_its_spacing():
+    holes = c.imu_holes()
+    assert len(holes) == 2
+    assert abs(holes[1].x - holes[0].x) == pytest.approx(22.81 - 2.5)  # measured outer-edge span minus one hole
+    f = c.top_plate().footprints["IMU"]
+    x0, y0, x1, y1 = f.bbox()
+    for h in holes:
+        assert x0 < h.x - 1.25 and h.x + 1.25 < x1 and y0 < h.y - 1.25 and h.y + 1.25 < y1  # a 2.5 mm hole on the board
+        assert 2.7 <= h.d <= 3.2, "M2.5 clearance"
+
+
+def test_nothing_pending_before_cutting():
+    assert c.pending() == {}
 
 
 def test_dxf_export_round_trips(tmp_path):

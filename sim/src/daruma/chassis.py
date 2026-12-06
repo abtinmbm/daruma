@@ -28,7 +28,7 @@ BREADBOARD = (82.29, 54.33)
 DRIVER = (20.32, 24.46)  # DRV8871 board, 20.32 side along the axle
 BATTERY = (62.84, 57.32)  # 8xAA holder lying flat
 IMU = (25.76, 17.79)  # LSM6DSOX board, long side along the axle
-IMU_HOLE_PITCH = 20.06  # hole centres along the long side
+IMU_HOLE_PITCH = 22.81 - 2.5  # 2 holes on one long edge: 22.81 outer edge to outer edge minus a 2.5 mm hole
 SWITCH_RIM = (20.75, 14.72)
 SWITCH_BODY = (18.69, 11.86)
 
@@ -43,6 +43,8 @@ SWITCH_CUT_R = 0.5
 SWITCH_POS = (-45.5, 18.5)  # left end of the top plate, toward the front: its lugs then miss the left driver
 IMU_POS = (48.2, 0.0)  # right end, on the front-to-back centre line
 IMU_WIRE_HOLE_D = 10.0  # under the IMU board, for its wires down to the breadboard
+IMU_HOLE_INSET = 2.54  # hole centre from the board's long edge: Adafruit 0.1 inch grid, not measured
+IMU_HOLE_CLEAR_D = 3.0  # M2.5 with room for the unmeasured inset and the 2.3-2.5 mm hole reading
 ZIP_SLOT = (2.2, 5.5)  # zip tie up to 4.8 mm wide, slot long side along y
 ZIP_SLOT_X = BATTERY[0] / 2 + 2.0  # just outside the battery
 ZIP_SLOT_Y = (-6.0, 6.0)
@@ -51,9 +53,7 @@ MIN_WEB = 1.5  # thinnest acrylic allowed between two cuts, or a cut and the edg
 
 CUT_COLOR, ENGRAVE_COLOR = 1, 5  # AutoCAD colour index: red = cut through, blue = engrave (CHECK with the cutter)
 
-PENDING = {
-    "imu_holes": "IMU mounting holes: number of holes and their spacing across the board are not measured",
-}
+PENDING: dict[str, str] = {}
 
 
 # ---- geometry -----------------------------------------------------------------------------------
@@ -133,12 +133,19 @@ def top_plate() -> Plate:
     zw, zh = ZIP_SLOT
     p.cuts += [RoundRect(sx * ZIP_SLOT_X, y, zw, zh, zw / 2, "battery zip tie") for sx in (-1, 1) for y in ZIP_SLOT_Y]
     p.cuts.append(Circle(*IMU_POS, IMU_WIRE_HOLE_D, "IMU wires"))
+    p.cuts += imu_holes()
     p.footprints["battery"] = RoundRect(0, 0, *BATTERY, 0, "8xAA holder, zip ties + foam tape")
     p.footprints["IMU"] = RoundRect(*IMU_POS, *IMU, 0, "LSM6DSOX on M2.5 spacers")
     p.footprints["switch rim"] = RoundRect(*SWITCH_POS, *SWITCH_RIM, 0, "rocker switch rim")
     p.engrave += [p.footprints[k] for k in ("battery", "IMU")]
     p.arrows.append((0.0, PLATE_D / 2 - 1.5))
     return p
+
+
+def imu_holes() -> list[Circle]:
+    """The board's two holes, both on its back long edge."""
+    y = IMU_POS[1] - (IMU[1] / 2 - IMU_HOLE_INSET)
+    return [Circle(IMU_POS[0] + s * IMU_HOLE_PITCH / 2, y, IMU_HOLE_CLEAR_D, "IMU M2.5") for s in (-1, 1)]
 
 
 def plates() -> list[Plate]:
