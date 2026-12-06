@@ -6,7 +6,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 
 - **Arrived:** items 1–7 (ESP32 boards, both motor kits, NiMH cells and charger, battery holder, IMU, both drivers, regulator) and item 8, the switch (bought on Amazon.ca instead of locally).
 - **Owned:** item 13, the foam tape.
-- **Still to buy (local):** items 9–12 and 13a: fuse holder + 5 A fuse, M3 × 50 screws and M3 × 12 countersunk screws with nyloc nuts, M2.5 screws + nylon spacers, red/black wire, 6.3 mm flag spade connectors. Sizes follow the measured parts and the two-plate layout (battery on the top plate).
+- **Still to buy (local):** items 9–12, 13a and 13b: fuse holder + 5 A fuse, M3 × 50 screws and M3 × 12 countersunk screws with nyloc nuts, M2.5 screws + nylon spacers, red/black wire, 6.3 mm flag spade connectors, a 20 mm Velcro strap. Sizes follow the measured parts and the two-plate layout (battery on the top plate).
 - **Later:** item 14, the plates, are cut once the CAD is drawn from the measured parts.
 - **Check:** the owned capacitors are labelled ≥ 16 V. If any aren't, buy 25 V ones with the local items.
 
@@ -41,9 +41,10 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 | 12 | 18–20 AWG stranded wire, red + black, ~1 m each | 1 | Battery → fuse → switch → both drivers and the regulator. Breadboard jumpers are too thin for motor current, and motor current must not run through the breadboard | ~5 |
 | 13 | Double-sided foam mounting tape | 1 | Holds the drivers and regulator flat on the plate. Not for the IMU: foam lets it rock relative to the body (item 11a) | owned |
 | 13a | 6.3 mm (1/4") fully insulated **flag** (90°) female spade connectors for 18–20 AWG wire (red) | 3 (+3 spare) | Connect the power wire to the switch's spade terminals. Flag type because the wire leaves sideways: straight connectors hang too far below the top plate and hit the breadboard | ~3 |
+| 13b | 20 mm hook-and-loop (Velcro) strap, ~25 cm | 1 | Holds the battery holder down through two slots in the top plate. Removable, because the cells come out for charging; foam tape (item 13) stops it sliding | ~3 |
 | 14 | Laser-cut 1/8" acrylic plates, 124 × 70 mm | 2 | Cut from the `cad/` file at the university prototyping centre before Dec 19: CA$0.55 per 10 × 10 cm of 1/8" acrylic (price list checked Nov 24), so about 1–2 per plate | ~4 total |
 
-**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 26 (switch 2.00 + items 9–12 and 13a about 24) + plates about 4 = about CA$189 before tax, plus the Digi-Key shipping fee shown at checkout. Budget cap: CA$225 including shipping.
+**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 29 (switch 2.00 + items 9–12, 13a and 13b about 27) + plates about 4 = about CA$192 before tax, plus the Digi-Key shipping fee shown at checkout. Budget cap: CA$225 including shipping.
 
 ## Optional / later
 

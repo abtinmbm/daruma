@@ -40,14 +40,19 @@ M3_CSK_D = 6.3  # countersink outline engraved around the bracket holes (flat-he
 POST_INSET = 5.0  # corner post centres from both plate edges
 SWITCH_CUT = (19.0, 12.2)  # body + ~0.3 mm a side; the rim (20.75 x 14.72) covers it. CHECK the snap-in fit
 SWITCH_CUT_R = 0.5
-SWITCH_POS = (-45.5, 18.5)  # left end of the top plate, toward the front: its lugs then miss the left driver
+SWITCH_POS = (-46.0, 18.5)  # left end of the top plate, toward the front: its lugs then miss the left driver
 IMU_POS = (48.2, 0.0)  # right end, on the front-to-back centre line
 IMU_WIRE_HOLE_D = 10.0  # under the IMU board, for its wires down to the breadboard
 IMU_HOLE_INSET = 2.54  # hole centre from the board's long edge: Adafruit 0.1 inch grid, not measured
 IMU_HOLE_CLEAR_D = 3.0  # M2.5 with room for the unmeasured inset and the 2.3-2.5 mm hole reading
+STRAP_SLOT = (3.0, 22.0)  # one 20 mm Velcro strap over the battery (removable: the cells come out for charging)
+STRAP_SLOT_X = BATTERY[0] / 2 + 0.1 + STRAP_SLOT[0] / 2  # hugging the battery sides
 ZIP_SLOT = (2.2, 5.5)  # zip tie up to 4.8 mm wide, slot long side along y
-ZIP_SLOT_X = BATTERY[0] / 2 + 2.0  # just outside the battery
-ZIP_SLOT_Y = (-6.0, 6.0)
+FUSE_HOLDER = (13.0, 36.0)  # inline ATC fuse holder lying on the top plate, ESTIMATE size (not bought yet)
+FUSE_POS = (-46.5, -16.0)  # top plate, left back: the fuse can be changed without opening the robot
+FUSE_TIE_X = 9.0  # zip-tie slots either side of the fuse holder body
+POWER_HOLE_D = 7.0  # battery leads (fused + and -) down to the switch and the drivers
+POWER_HOLE_POS = (-46.5, 6.5)
 CABLE_NOTCH = {"bottom": (24.0, 6.0), "top": (24.0, 5.0)}  # width x depth, centred on the back edge
 MIN_WEB = 1.5  # thinnest acrylic allowed between two cuts, or a cut and the edge
 
@@ -130,11 +135,15 @@ def top_plate() -> Plate:
     p = Plate("top", CABLE_NOTCH["top"])
     p.cuts += corner_posts()
     p.cuts.append(RoundRect(*SWITCH_POS, *SWITCH_CUT, SWITCH_CUT_R, "switch cutout"))
+    sw, sh = STRAP_SLOT
+    p.cuts += [RoundRect(sx * STRAP_SLOT_X, 0.0, sw, sh, sw / 2, "battery strap") for sx in (-1, 1)]
     zw, zh = ZIP_SLOT
-    p.cuts += [RoundRect(sx * ZIP_SLOT_X, y, zw, zh, zw / 2, "battery zip tie") for sx in (-1, 1) for y in ZIP_SLOT_Y]
+    p.cuts += [RoundRect(FUSE_POS[0] + s * FUSE_TIE_X, FUSE_POS[1], zw, zh, zw / 2, "fuse holder zip tie") for s in (-1, 1)]
+    p.cuts.append(Circle(*POWER_HOLE_POS, POWER_HOLE_D, "power wires"))
     p.cuts.append(Circle(*IMU_POS, IMU_WIRE_HOLE_D, "IMU wires"))
     p.cuts += imu_holes()
-    p.footprints["battery"] = RoundRect(0, 0, *BATTERY, 0, "8xAA holder, zip ties + foam tape")
+    p.footprints["battery"] = RoundRect(0, 0, *BATTERY, 0, "8xAA holder, Velcro strap + foam tape")
+    p.footprints["fuse holder"] = RoundRect(*FUSE_POS, *FUSE_HOLDER, 0, "inline ATC fuse holder, ESTIMATE size")
     p.footprints["IMU"] = RoundRect(*IMU_POS, *IMU, 0, "LSM6DSOX on M2.5 spacers")
     p.footprints["switch rim"] = RoundRect(*SWITCH_POS, *SWITCH_RIM, 0, "rocker switch rim")
     p.engrave += [p.footprints[k] for k in ("battery", "IMU")]

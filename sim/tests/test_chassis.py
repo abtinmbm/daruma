@@ -80,7 +80,8 @@ def test_parts_do_not_cover_holes_they_must_not(plate):
     for (name, f), cut in itertools.product(on_top.items(), plate.cuts):
         if cut.what == "bracket M3 countersunk" or (name, cut.what) in allowed:
             continue
-        assert c.gap(f, cut) >= 0.5, f"{name} covers {cut.what}"
+        need = 0.0 if (name, cut.what) == ("battery", "battery strap") else 0.5  # strap slots hug the battery sides
+        assert c.gap(f, cut) >= need, f"{name} covers {cut.what}"
 
 
 def test_cable_notch_clears_the_parts(plate):
