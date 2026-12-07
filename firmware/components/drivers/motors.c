@@ -3,6 +3,7 @@
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "esp_attr.h"
+#include "esp_brownout.h"
 #include "esp_private/panic_internal.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -129,7 +130,9 @@ bool motors_init(void) {
     esp_timer_handle_t timer_handle = NULL;
     ok = ok && esp_timer_create(&watchdog, &timer_handle) == ESP_OK &&
          esp_timer_start_periodic(timer_handle, WATCHDOG_US / 2) == ESP_OK &&
-         esp_register_shutdown_handler(cut_pins) == ESP_OK;
+         esp_register_shutdown_handler(cut_pins) == ESP_OK &&
+         /* A supply dip resets the chip without going through the crash or shutdown handlers. */
+         esp_brownout_register_callback(cut_pins) == ESP_OK;
     taskENTER_CRITICAL(&lock);
     ready = ok;
     all_low();
