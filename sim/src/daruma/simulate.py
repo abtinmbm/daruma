@@ -19,8 +19,8 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from daruma.controllers import SPEED_WINDOW, CascadeController, CascadeGains, WheelSpeedEstimator
-from daruma.fusion import DEFAULT_TAU_S, ComplementaryFilter, accel_angle
+from daruma.controllers import SPEED_WINDOW, BalanceController, CascadeGains
+from daruma.fusion import DEFAULT_TAU_S, accel_angle
 from daruma.imu import read_imu
 from daruma.model import State, derivative, mass_matrix
 from daruma.params import RobotParams
@@ -97,17 +97,17 @@ def simulate(
     rng = np.random.default_rng(seed)
     dt = p.dt
     n = int(round(duration_s / dt))
-    ctrl = CascadeController(gains, p.v_battery)
 
     state = np.array([0.0, 0.0, math.radians(theta0_deg), 0.0])
     rad_per_count = float(np.float32(2 * math.pi / p.encoder_counts_per_rev))
-    wheel = WheelSpeedEstimator(speed_window, rad_per_count, dt, encoder_counts(state, p))
     v_applied = 0.0
     pending = deque([0.0] * extra_delay)
     push_step = int(round(push_time_s / dt)) if push_impulse_ns else -1
     # The firmware starts the filter from the accelerometer angle when the motors are armed.
     first = read_imu(state, 0.0, 0.0, p, rng)
-    tilt = ComplementaryFilter(fusion_tau_s, dt, accel_angle(first.accel_fwd_g, first.accel_up_g))
+    angle0 = accel_angle(first.accel_fwd_g, first.accel_up_g)
+    counts0 = encoder_counts(state, p)
+    ctrl = BalanceController(gains, p.v_battery, fusion_tau_s, dt, rad_per_count, p.r_wheel, angle0, counts0, speed_window)
 
     t_log = np.empty(n)
     s_log = np.empty((n, 4))
@@ -124,14 +124,14 @@ def simulate(
             imu = read_imu(state, x_ddot, theta_ddot, p, rng)
             rate_meas = imu.gyro_rad_s
             acc = accel_angle(imu.accel_fwd_g, imu.accel_up_g)
-            theta_meas = tilt.update(rate_meas, acc)
+            v_cmd = ctrl.step(rate_meas, acc, encoder_counts(state, p), speed_ref)
+            theta_meas = float(ctrl.tilt.angle)
             g_log[k], a_log[k] = rate_meas, acc
         else:
             theta_meas = state[2] + rng.normal(0.0, p.angle_noise_rad)
             rate_meas = state[3] + rng.normal(0.0, p.rate_noise_rad_s)
-        wheel_rel_rate = wheel.update(encoder_counts(state, p))
-        speed_meas = (wheel_rel_rate + rate_meas) * p.r_wheel  # ground speed = r (phi_rel' + theta')
-        v_next = ctrl.update(theta_meas, rate_meas, speed_meas, speed_ref, dt)
+            v_cmd = ctrl.control(theta_meas, rate_meas, encoder_counts(state, p), speed_ref)
+        v_next = 0.0 if v_cmd is None else v_cmd  # fallen: motors off (modelled as 0 V)
 
         t_log[k], s_log[k], v_log[k], e_log[k] = k * dt, state, v_applied, theta_meas
         for _ in range(SUBSTEPS):

@@ -6,9 +6,12 @@ library can be checked against it with golden vectors (see tests/test_c_control.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from daruma.fusion import ComplementaryFilter
 
 F32 = np.float32
 
@@ -102,3 +105,41 @@ class CascadeController:
     def update(self, theta: float, theta_rate: float, speed: float, speed_ref: float, dt: float) -> float:
         lean_ref = -self.speed.update(speed - speed_ref, 0.0, dt)
         return self.angle.update(theta - lean_ref, theta_rate, dt)
+
+
+MAX_TILT_RAD = F32(0.7853982)  # 45 degrees, matches BALANCE_MAX_TILT_RAD
+MAX_SPEED_M_S = F32(3.0)  # faster than the motors can go: an encoder fault. Matches BALANCE_MAX_SPEED_M_S
+
+
+class BalanceController:
+    """Everything the firmware computes in one control period. Mirrors balance_init / balance_step in balance.c.
+
+    After a fault (non-finite number, or an impossible tilt or speed) `ok` is False and the motors stay off.
+    """
+
+    def __init__(
+        self, gains: CascadeGains, v_max: float, tau_s: float, dt: float, rad_per_count: float, r_wheel: float,
+        accel_angle0: float, counts0: int, window: int = SPEED_WINDOW,
+    ) -> None:  # fmt: skip
+        self.tilt = ComplementaryFilter(tau_s, dt, accel_angle0)
+        self.wheel = WheelSpeedEstimator(window, rad_per_count, dt, counts0)
+        self.cascade = CascadeController(gains, v_max)
+        self.dt, self.r_wheel = dt, F32(r_wheel)
+        self.ok = bool(abs(F32(accel_angle0)) <= MAX_TILT_RAD)
+
+    def step(self, gyro_rate: float, accel_angle: float, counts: int, speed_ref: float = 0.0) -> float | None:
+        """Motor voltage, or None for motors off."""
+        if not self.ok or not all(map(math.isfinite, (gyro_rate, accel_angle, speed_ref))):
+            self.ok = False
+            return None
+        return self.control(self.tilt.update(gyro_rate, accel_angle), gyro_rate, counts, speed_ref)
+
+    def control(self, tilt: float, rate: float, counts: int, speed_ref: float = 0.0) -> float | None:
+        """The same from a known tilt, skipping the filter (the simulation's "ideal" sensing)."""
+        speed = F32(F32(self.wheel.update(counts)) + F32(rate)) * self.r_wheel
+        self.ok = self.ok and bool(abs(F32(tilt)) <= MAX_TILT_RAD) and bool(abs(speed) <= MAX_SPEED_M_S)
+        if not self.ok:
+            return None
+        out = self.cascade.update(tilt, rate, float(speed), float(F32(speed_ref)), self.dt)
+        self.ok = math.isfinite(out)
+        return out if self.ok else None
