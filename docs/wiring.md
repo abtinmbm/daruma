@@ -56,6 +56,7 @@ All grounds common, joined at the distribution point.
 - Boot safety: during reset, boot and flashing the ESP32 isn't driving IN1/IN2, and the driver's 100 kΩ pull-downs are weak. Fit a 4.7 kΩ pull-down to GND on all four IN pins. A multimeter check (each IN pin below 0.5 V, the DRV8871 logic-low maximum, through reset, boot and flashing, wheels off the ground) only finds a steady level: it averages over short pulses, and the driver can wake on one as short as 5 µs, so passing it doesn't prove there are none. Keep the wheels raised whenever the board is reset or flashed with the pack on.
 - Current limit: 30 kΩ R_lim gives I_TRIP = 64/30 ≈ 2.1 A (1.97–2.30 A over the datasheet's spread). It is a peak trip, not a continuous rating: keep the boards in open air and avoid sustained stalls.
 
+- Wire both encoders the same way too (A to A, B to B): the firmware reverses the right count. At bring-up, before any motor runs, roll the robot forward by hand and check that both counts rise: a wrong sign makes the speed loop drive the robot away.
 - Encoder VCC from the board's **3.3 V** pin (the ESP32-S3 inputs are not 5 V tolerant).
 - A 100 nF ceramic capacitor across each motor's terminals; twist each motor's two wires together.
 - Seller's wire colours (JGB37-520 listing, Amazon.ca): red/white motor power; blue encoder +, black encoder −; yellow/green encoder A/B. Confirm against the encoder board before connecting.

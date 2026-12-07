@@ -1,10 +1,11 @@
 /*
  * Daruma firmware entry point.
  *
- * Holds the motors off, reports the build and checks the control library. The other drivers (IMU, encoders,
- * battery), the control task and serial telemetry come next.
+ * Holds the motors off, starts the encoders, reports the build and checks the control library. The other
+ * drivers (IMU, battery), the control task and serial telemetry come next.
  */
 #include "comp_filter.h"
+#include "encoders.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -22,6 +23,12 @@ void app_main(void) {
         ESP_LOGI(TAG, "Motor driver ready, motors off");
     } else {
         ESP_LOGE(TAG, "Motor driver setup failed, motors stay off");
+    }
+
+    if (encoders_init()) {
+        ESP_LOGI(TAG, "Encoders ready");
+    } else {
+        ESP_LOGE(TAG, "Encoder setup failed");
     }
 
     /* Exercise the control library once so the component is linked and checked by the build. */
