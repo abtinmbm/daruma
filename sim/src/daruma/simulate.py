@@ -21,7 +21,7 @@ from numpy.typing import NDArray
 from daruma.controllers import SPEED_WINDOW, CascadeController, CascadeGains, WheelSpeedEstimator
 from daruma.fusion import DEFAULT_TAU_S, ComplementaryFilter, accel_angle
 from daruma.imu import read_imu
-from daruma.model import State, derivative
+from daruma.model import State, derivative, mass_matrix
 from daruma.params import RobotParams
 
 SUBSTEPS = 4
@@ -149,9 +149,7 @@ def apply_push(state: State, impulse_ns: float, p: RobotParams) -> State:
     """
     _, _, theta, _ = state
     c = math.cos(theta)
-    a11 = p.m_wheels + p.j_wheels / p.r_wheel**2 + p.m_body
-    a12 = p.m_body * p.l_com * c
-    a22 = p.j_body + p.m_body * p.l_com**2
+    a11, a12, a22 = mass_matrix(theta, p)
     m = np.array([[a11, a12], [a12, a22]])
     dv = np.linalg.solve(m, np.array([impulse_ns, impulse_ns * p.l_com * c]))
     new = state.copy()

@@ -10,13 +10,20 @@ Derivation (Lagrange, no wheel slip, no friction other than the motor's own back
     The motors apply torque tau to the wheels and -tau to the body, so the generalised forces are
     Q_x = tau / r and Q_theta = -tau. This gives
 
-    (m_w + J_w/r^2 + m_b) x''  + m_b l cos(theta) theta''   = tau/r + m_b l sin(theta) theta'^2
-    m_b l cos(theta) x''       + (J_b + m_b l^2) theta''    = m_b g l sin(theta) - tau
+    (m_w + J_w/r^2 + m_b + J_r/r^2) x''     + (m_b l cos(theta) - J_r/r) theta''  = tau/r + m_b l sin(theta) theta'^2
+    (m_b l cos(theta) - J_r/r) x''          + (J_b + m_b l^2 + J_r) theta''       = m_b g l sin(theta) - tau
+
+J_r is the motors' rotor inertia seen at the wheels (gear ratio squared times the rotor's own). The rotors spin
+with the wheels *relative to the body*, so their energy is J_r (x'/r - theta')^2 / 2, which couples x and theta:
+adding J_r to the wheel inertia alone would be wrong.
 
 Motor model (both motors together, inductance neglected because its time constant is ~1 ms):
     omega_rel = x'/r - theta'   (wheel speed relative to the body, what the encoders measure)
     i         = (V_eff - k_e omega_rel) / R, clamped to +-I_lim (the driver's current regulation)
     tau       = 2 k_t i
+
+k_t includes the gearbox loss and is used in both directions, so braking torque is underestimated (a real
+gearbox's friction helps it brake). That is the cautious side, and it stays until the motors are measured.
 
 The DRV8871 regulates current by chopping (brake for a fixed off-time once I_TRIP is reached); at the
 control timescale that looks like a clamp on the average current, which is what is modelled here.
@@ -51,13 +58,19 @@ def motor_torque(v_eff: float, x_dot: float, theta_dot: float, p: RobotParams) -
     return 2.0 * p.motor_kt * current
 
 
+def mass_matrix(theta: float, p: RobotParams) -> tuple[float, float, float]:
+    """The entries (a11, a12, a22) of the symmetric mass matrix on (x, theta)."""
+    a11 = p.m_wheels + p.j_wheels / p.r_wheel**2 + p.m_body + p.j_rotor / p.r_wheel**2
+    a12 = p.m_body * p.l_com * math.cos(theta) - p.j_rotor / p.r_wheel
+    a22 = p.j_body + p.m_body * p.l_com**2 + p.j_rotor
+    return a11, a12, a22
+
+
 def accelerations(state: State, tau: float, p: RobotParams) -> tuple[float, float]:
     """Solves the 2x2 mass-matrix system for (x'', theta'')."""
     _, _, theta, theta_dot = state
-    s, c = math.sin(theta), math.cos(theta)
-    a11 = p.m_wheels + p.j_wheels / p.r_wheel**2 + p.m_body
-    a12 = p.m_body * p.l_com * c
-    a22 = p.j_body + p.m_body * p.l_com**2
+    s = math.sin(theta)
+    a11, a12, a22 = mass_matrix(theta, p)
     b1 = tau / p.r_wheel + p.m_body * p.l_com * s * theta_dot**2
     b2 = p.m_body * p.g * p.l_com * s - tau
     det = a11 * a22 - a12 * a12

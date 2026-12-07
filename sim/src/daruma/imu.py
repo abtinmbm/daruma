@@ -54,10 +54,13 @@ def specific_force(state: State, x_ddot: float, theta_ddot: float, p: RobotParam
     return f_fwd, f_up
 
 
+INT16_MAX = 32767  # the output registers are signed 16-bit
+
+
 def quantise(value: float, lsb: float, full_scale: float) -> float:
     """Rounds to the nearest register count and clips at full scale, as the sensor does."""
     counts = round(value / lsb)
-    limit = math.floor(full_scale / lsb)
+    limit = min(math.floor(full_scale / lsb), INT16_MAX)
     return max(-limit, min(limit, counts)) * lsb
 
 

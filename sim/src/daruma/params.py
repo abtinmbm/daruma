@@ -8,7 +8,7 @@ silently.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 RPM_TO_RAD_S = 2.0 * math.pi / 60.0
 
@@ -19,17 +19,19 @@ class RobotParams:
 
     g: float = 9.81
     # Body: everything except the wheels, lumped at its centre of mass (COM).
-    m_body: float = 0.92  # kg
-    l_com: float = 0.06  # m, axle to body COM
-    j_body: float = 0.0035  # kg m^2, about the body COM
+    m_body: float = 0.777  # kg
+    l_com: float = 0.0418  # m, axle to body COM
+    j_body: float = 0.00128  # kg m^2, about the body COM
     # Both wheels together.
-    m_wheels: float = 0.10  # kg
-    r_wheel: float = 0.040  # m
-    j_wheels: float = 8.0e-5  # kg m^2, about the axle
+    m_wheels: float = 0.066  # kg
+    r_wheel: float = 0.033495  # m
+    j_wheels: float = 3.70e-5  # kg m^2, about the axle
+    # Both motors' rotors, referred to the wheels (gear ratio squared already included).
+    j_rotor: float = 2.5e-3  # kg m^2
     # One motor, referred to the gearbox output shaft (gear ratio already included).
     motor_ke: float = 0.344  # V s/rad (back-EMF constant)
-    motor_kt: float = 0.172  # N m/A (torque constant x gearbox efficiency)
-    motor_r: float = 3.43  # ohm (winding resistance)
+    motor_kt: float = 0.213  # N m/A (torque constant x gearbox efficiency)
+    motor_r: float = 5.22  # ohm (winding resistance)
     motor_deadband_v: float = 0.4  # V, applied voltage below which the motor doesn't turn
     encoder_counts_per_rev: int = 1320  # quadrature counts per wheel revolution
     driver_current_limit_a: float = 2.0  # A per motor, motor driver current regulation
@@ -40,7 +42,7 @@ class RobotParams:
     angle_noise_rad: float = math.radians(0.2)  # std of the tilt in "ideal" sensing mode only
     rate_noise_rad_s: float = math.radians(0.5)  # std of the gyro rate
     # IMU (LSM6DSOX) as mounted on the body; used by the "imu" sensing mode (see imu.py).
-    imu_height: float = 0.08  # m, axle to IMU along the body axis
+    imu_height: float = 0.0842  # m, axle to IMU along the body axis
     imu_mount_offset_rad: float = 0.0  # IMU axes tilted forward relative to the body (also stands in for a COM offset)
     accel_noise_g: float = 0.03  # std per sample, in g
     gyro_bias_rad_s: float = math.radians(0.5)  # residual bias after the startup calibration
@@ -50,22 +52,25 @@ class RobotParams:
     gyro_full_scale_rad_s: float = math.radians(500.0)
     provenance: dict[str, str] = field(
         default_factory=lambda: {
-            "m_body": "ESTIMATE: 2 motors+brackets 0.40, 8xAA+holder 0.27, plates 0.12, electronics 0.08, hardware 0.05",
-            "l_com": "ESTIMATE: batteries mounted on the middle plate",
-            "j_body": "ESTIMATE: box 0.18 m x 0.08 m, uniform density",
-            "m_wheels": "ESTIMATE: 2 x 50 g, 80 mm rubber wheels",
-            "r_wheel": "ESTIMATE: 80 mm wheel",
-            "j_wheels": "ESTIMATE: 2 x uniform disc 50 g, r 40 mm",
+            "g": "CONSTANT",
+            "loop_hz": "CONFIG: IMU output data rate",
+            "m_body": "ESTIMATE: parts weighed (hw.mass.*), plus estimated plates (0.06) and screws/wire/fuse holder (0.04)",
+            "l_com": "ESTIMATE: two-plate layout, battery on top; from part masses and heights",
+            "j_body": "ESTIMATE: two-plate layout, each part a uniform box, summed about the COM",
+            "m_wheels": "MEASURED: 2 x hw.mass.wheel_g",
+            "r_wheel": "MEASURED: hw.wheel.outer_diameter_mm (66.99) / 2, wheel unloaded",
+            "j_wheels": "ESTIMATE: 2 x uniform disc of the measured mass and radius",
+            "j_rotor": "ESTIMATE: guess, 1e-3 to 5e-3 plausible at 30:1; measure from a motor spin-up",
             "motor_ke": "ESTIMATE: JGB37-520 12 V 30:1, 333 rpm no-load at 12 V",
-            "motor_kt": "ESTIMATE: ke x 0.5 gearbox efficiency (gives ~0.6 N m stall, matches listing)",
-            "motor_r": "ESTIMATE: 12 V / 3.5 A listed stall current",
+            "motor_kt": "ESTIMATE: listed max torque 5 kg cm / listed stall current 2.3 A, assuming both are at stall",
+            "motor_r": "ESTIMATE: 12 V / 2.3 A listed stall current",
             "motor_deadband_v": "ESTIMATE: guess, to be measured with a slow PWM ramp",
             "encoder_counts_per_rev": "ESTIMATE: 11 PPR x 4 (quadrature) x 30 gear ratio",
             "driver_current_limit_a": "ESTIMATE: Adafruit DRV8871, 30 kOhm R_lim 'for a ~2A current limit'",
             "v_battery": "ESTIMATE: 8 x 1.2 V nominal",
             "angle_noise_rad": "ESTIMATE: pessimistic fused-angle noise",
             "rate_noise_rad_s": "ESTIMATE: pessimistic gyro noise incl. vibration",
-            "imu_height": "ESTIMATE: IMU on the lower plate, ~8 cm above the axle; set from the CAD",
+            "imu_height": "ESTIMATE: two-plate layout, IMU on spacers on the top plate, from the CAD",
             "imu_mount_offset_rad": "ESTIMATE: 0 nominal; tuning and tests use +-2 deg (board mounting, COM not over axle)",
             "accel_noise_g": "ESTIMATE: pessimistic, motor/gearbox vibration dominates the sensor's own noise",
             "gyro_bias_rad_s": "ESTIMATE: datasheet zero-rate level is +-1 dps typ.; assume half remains after calibration",
@@ -84,3 +89,25 @@ class RobotParams:
     def no_load_speed_rpm(self) -> float:
         """Wheel speed at full battery voltage with no load, for sanity checks."""
         return self.v_battery / self.motor_ke / RPM_TO_RAD_S
+
+
+def november_2026_params() -> RobotParams:
+    """The all-estimate robot (80 mm wheels, no rotor inertia) behind the sim.* rows of November 2026.
+
+    Only for reproducing those rows: it isn't the robot being built.
+    """
+    note = "ESTIMATE: November 2026, before the parts were measured"
+    old = {
+        "m_body": 0.92,
+        "l_com": 0.06,
+        "j_body": 0.0035,
+        "m_wheels": 0.10,
+        "r_wheel": 0.040,
+        "j_wheels": 8.0e-5,
+        "j_rotor": 0.0,
+        "motor_kt": 0.172,
+        "motor_r": 3.43,
+        "imu_height": 0.08,
+    }
+    now = RobotParams()
+    return replace(now, **old, provenance={**now.provenance, **dict.fromkeys(old, note)})
