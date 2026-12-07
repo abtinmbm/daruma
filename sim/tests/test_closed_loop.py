@@ -14,7 +14,7 @@ import pytest
 from daruma.controllers import CascadeGains
 from daruma.params import RobotParams, november_2026_params
 from daruma.simulate import simulate
-from daruma.tuning import UNCERTAIN, Candidate, max_recovered_push
+from daruma.tuning import ROTOR_INERTIAS, UNCERTAIN, Candidate, max_recovered_push
 
 P = RobotParams()
 GAINS = CascadeGains()
@@ -46,6 +46,15 @@ def test_robust_to_parameter_error(name: str, factor: float) -> None:
     assert tail_rms_deg(r.theta_deg, 2 * int(P.loop_hz)) < 1.0
 
 
+@pytest.mark.parametrize("extra_delay", [0, 6])
+@pytest.mark.parametrize("j_rotor", ROTOR_INERTIAS)
+def test_robust_to_rotor_inertia_and_extra_delay(j_rotor: float, extra_delay: int) -> None:
+    """Both ends of the plausible rotor inertia, also with 6 unmodelled periods (14 ms) of delay."""
+    r = simulate(replace(P, j_rotor=j_rotor), GAINS, theta0_deg=10.0, duration_s=4.0, extra_delay=extra_delay)
+    assert not r.fell
+    assert tail_rms_deg(r.theta_deg, 2 * int(P.loop_hz)) < 0.5
+
+
 @pytest.mark.parametrize("v_battery", [8.0, 11.2])
 def test_robust_to_battery_voltage(v_battery: float) -> None:
     """Nearly flat (8 x 1.0 V) to freshly charged (8 x 1.4 V) NiMH, with no voltage compensation yet."""
@@ -55,8 +64,7 @@ def test_robust_to_battery_voltage(v_battery: float) -> None:
 
 
 def test_survives_a_moderate_push() -> None:
-    # 0.3 N s, not the 0.5 N s of November: the reflected rotor inertia and the smaller wheels of the measured
-    # robot put 0.5 N s out of reach of every gain set tried. A lighter push than first hoped for, not a pass.
+    # 0.3 N s, lowered from 0.5: at the estimated rotor inertia no gain set tried recovers from 0.5.
     r = simulate(P, GAINS, theta0_deg=0.0, duration_s=5.0, push_impulse_ns=0.3, push_time_s=1.0)
     assert not r.fell
     assert np.abs(r.theta_deg[-int(P.loop_hz) :]).max() < 1.0  # upright again in the final second

@@ -20,7 +20,7 @@ F32 = np.float32
 
 # Chosen jointly with the PID gains by daruma.tuning; the tuning cost changes little between 0.3 and 0.6 s,
 # so the exact value isn't critical.
-DEFAULT_TAU_S = 0.4
+DEFAULT_TAU_S = 0.55
 
 
 def accel_angle(accel_fwd: float, accel_up: float) -> float:

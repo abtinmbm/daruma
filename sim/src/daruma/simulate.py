@@ -12,6 +12,7 @@ filter with the true tilt plus Gaussian noise, for comparison.
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass
 from typing import Literal
 
@@ -85,11 +86,13 @@ def simulate(
     sensing: Literal["imu", "ideal"] = "imu",
     fusion_tau_s: float = DEFAULT_TAU_S,
     speed_window: int = SPEED_WINDOW,
+    extra_delay: int = 0,
 ) -> SimResult:
     """Runs one closed-loop experiment from rest at an initial tilt.
 
     push_impulse_ns is a horizontal impulse (N s) applied to the body COM at push_time_s, modelled as
-    an instant change of velocity, for push-recovery studies.
+    an instant change of velocity, for push-recovery studies. extra_delay adds control periods to the
+    one-period actuation delay (sensor filters, driver and motor lag that aren't modelled).
     """
     rng = np.random.default_rng(seed)
     dt = p.dt
@@ -100,6 +103,7 @@ def simulate(
     rad_per_count = float(np.float32(2 * math.pi / p.encoder_counts_per_rev))
     wheel = WheelSpeedEstimator(speed_window, rad_per_count, dt, encoder_counts(state, p))
     v_applied = 0.0
+    pending = deque([0.0] * extra_delay)
     push_step = int(round(push_time_s / dt)) if push_impulse_ns else -1
     # The firmware starts the filter from the accelerometer angle when the motors are armed.
     first = read_imu(state, 0.0, 0.0, p, rng)
@@ -132,7 +136,8 @@ def simulate(
         t_log[k], s_log[k], v_log[k], e_log[k] = k * dt, state, v_applied, theta_meas
         for _ in range(SUBSTEPS):
             state = rk4_step(state, v_applied, dt / SUBSTEPS, p)
-        v_applied = v_next  # one-period actuation delay
+        pending.append(v_next)
+        v_applied = pending.popleft()  # one-period actuation delay, plus extra_delay
         if abs(state[2]) > math.pi / 2:  # lying on the floor: stop integrating
             t_log, s_log, v_log, e_log = t_log[: k + 1], s_log[: k + 1], v_log[: k + 1], e_log[: k + 1]
             g_log, a_log = g_log[: k + 1], a_log[: k + 1]

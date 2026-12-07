@@ -37,6 +37,7 @@ SCRATCH = REPO / "sim" / "scratch"
 
 FALL_COST = 100.0
 UNCERTAIN = ("m_body", "l_com", "j_body", "motor_kt", "motor_ke", "motor_r")
+ROTOR_INERTIAS = (1e-3, 5e-3)  # kg m^2, the plausible range until it is measured
 
 
 @dataclass(frozen=True)
@@ -55,11 +56,14 @@ def scenarios(p: RobotParams | None = None) -> list[Scenario]:
     out = [
         Scenario("nominal_10deg_s0", p, theta0_deg=10.0, seed=0),
         Scenario("nominal_10deg_s1", p, theta0_deg=10.0, seed=1),
-        Scenario("push_0p5", p, theta0_deg=0.0, push_impulse_ns=0.5, seed=2),
+        Scenario("push_0p3", p, theta0_deg=0.0, push_impulse_ns=0.3, seed=2),
     ]
     for name in UNCERTAIN:
         for f in (0.8, 1.2):
             out.append(Scenario(f"{name}_x{f}", replace(p, **{name: getattr(p, name) * f})))
+    for j in ROTOR_INERTIAS:
+        q = replace(p, j_rotor=j)
+        out += [Scenario(f"j_rotor_{j:g}_{d:+.0f}deg", q, theta0_deg=d, seed=5) for d in (10.0, -10.0)]
     for f in (0.5, 2.0):
         out.append(Scenario(f"deadband_x{f}", replace(p, motor_deadband_v=p.motor_deadband_v * f)))
     for v in (8.0, 11.2):
@@ -237,9 +241,9 @@ def plot_response(p: RobotParams, cand: Candidate, out_png: Path) -> None:
     import matplotlib.pyplot as plt
 
     start = simulate(p, cand.gains, theta0_deg=10.0, duration_s=4.0, seed=0, fusion_tau_s=cand.tau_s)
-    push = simulate(p, cand.gains, theta0_deg=0.0, duration_s=4.0, push_impulse_ns=0.5, seed=2, fusion_tau_s=cand.tau_s)
+    push = simulate(p, cand.gains, theta0_deg=0.0, duration_s=4.0, push_impulse_ns=0.3, seed=2, fusion_tau_s=cand.tau_s)
     fig, axes = plt.subplots(3, 2, figsize=(10, 7), sharex="col", constrained_layout=True)
-    for col, (r, title) in enumerate([(start, "Start at 10 deg"), (push, "0.5 N s push at t = 1 s")]):
+    for col, (r, title) in enumerate([(start, "Start at 10 deg"), (push, "0.3 N s push at t = 1 s")]):
         axes[0, col].plot(r.t, r.theta_deg, label="true tilt")
         axes[0, col].plot(r.t, np.degrees(r.theta_est), label="filter estimate", alpha=0.7)
         axes[0, col].set_ylabel("tilt (deg)")

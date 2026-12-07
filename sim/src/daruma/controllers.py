@@ -70,19 +70,19 @@ class WheelSpeedEstimator:
 class CascadeGains:
     """Gains of the cascaded balance controller (outer speed loop -> inner angle loop).
 
-    Defaults come from `python -m daruma.tuning search` (Nelder-Mead over the scenario set in tuning.py,
-    IMU + complementary-filter sensing, 8-period speed window), rounded, except speed_ki, which was raised by
-    hand from the search's 0.059 to 0.15. The speed integral acts on distance, so a level error delta (IMU
-    mounted crooked, centre of mass not over the axle) is trimmed out after rolling about delta / speed_ki;
-    the higher value roughly halves that distance for slightly more tilt while standing. Tuned on ESTIMATE
-    parameters, so these are a starting point for the robot, not final values.
+    Defaults come from a Nelder-Mead search over rotor inertias of 1e-3 to 5e-3 kg m^2 (unmeasured, and the
+    parameter the gains depend on most), rounded. Several gain sets scored almost the same; this one, the least
+    stiff, was the only one that stayed quiet at every inertia with up to 6 extra periods of delay. The speed
+    integral acts on distance, so a level error delta (IMU mounted crooked, centre of mass not over the axle) is
+    trimmed out after rolling about delta / speed_ki. Tuned partly on ESTIMATE parameters, so these are a starting
+    point for the robot, not final values.
     """
 
-    angle_kp: float = 67.0  # V/rad
+    angle_kp: float = 100.0  # V/rad
     angle_ki: float = 380.0  # V/(rad s)
-    angle_kd: float = 3.4  # V/(rad/s)
-    speed_kp: float = 0.39  # rad/(m/s)
-    speed_ki: float = 0.15  # rad/m (the speed integral acts on distance: lean correction per metre rolled)
+    angle_kd: float = 5.3  # V/(rad/s)
+    speed_kp: float = 0.41  # rad/(m/s)
+    speed_ki: float = 0.13  # rad/m (the speed integral acts on distance: lean correction per metre rolled)
     max_lean: float = 0.25  # rad, limit on the angle setpoint
 
 
