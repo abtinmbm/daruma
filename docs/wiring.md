@@ -6,6 +6,7 @@
 
 | GPIO | Signal | Connected to | Notes |
 |---|---|---|---|
+| 3V3 pin | IMU power | IMU VIN, and GND to GND | 3.3 V, not 5 V: the breakout's pull-ups and level shifting follow VIN |
 | 12 | SPI SCK | IMU SCL/SCK | SPI2 via GPIO matrix |
 | 11 | SPI MOSI | IMU SDA/SDI | |
 | 13 | SPI MISO | IMU DO/SDO | |
@@ -46,14 +47,16 @@ All grounds common, joined at the distribution point.
 
 **Before connecting the board:** power the regulator alone, with a 330–470 Ω resistor across its output as a small load, and confirm 4.9–5.2 V with the multimeter. The R-78E needs at least 7 V in; the low-battery latch is set from the measured sag under load, with margin above that.
 
+**USB:** use the DevKitC port labelled UART. With the current configuration the native USB port shows the log but ignores typed commands.
+
 ## Motors and encoders
 
 - DRV8871 logic: IN1/IN2 straight from the ESP32 (3.3 V is above the 1.5 V minimum logic high; 100 kΩ internal pull-downs); driver GND common with the ESP32 GND. Each board's OUT1/OUT2 goes to its motor.
-- DRV8871 modes (TI SLVSCY9B, Table 1 and §7.3): IN 00 = coast, sleep after ~1 ms; 11 = brake (low-side slow decay); waking needs an input high ≥ 5 µs, then up to 50 µs before it drives. Plan: while armed, PWM between drive and brake (TI's recommended scheme, and the voltage-source behaviour the simulation models), 11 at zero command; 00 when disarmed or faulted. All four outputs set low before PWM starts. PWM about 20 kHz (TI allows up to 100 kHz); from the 80 MHz LEDC clock that allows at most 11-bit duty resolution. In drive/brake mode the effective drive is 1 − PWM duty: keep that mapping in a host-tested helper. Re-arming from sleep allows ≥ 5 µs high plus 50 µs before the driver drives.
-- Boot safety: during reset, boot and flashing the ESP32 isn't driving IN1/IN2, and the driver's 100 kΩ pull-downs are weak. On the bench, wheels off the ground, measure each IN pin to GND through reset, boot and flashing: it must stay below 0.5 V (DRV8871 logic-low maximum). If any pin doesn't, fit 4.7 kΩ pull-downs on all four.
+- DRV8871 modes (TI SLVSCY9B, Table 1 and §7.3): IN 00 = coast, sleep after ~1 ms; 11 = brake (low-side slow decay); waking needs an input high ≥ 5 µs, then up to 50 µs before it drives. While armed, PWM between drive and brake (TI's recommended scheme, and the voltage-source behaviour the simulation models), 11 at zero command. **Motor off (disarmed or any fault) is its own operation that drives all four pins low (00). It is never "PWM duty 0": with one input held high, zero duty on the other is full drive.** All four outputs set low before PWM starts. PWM about 20 kHz (TI allows up to 100 kHz); from the 80 MHz LEDC clock that allows at most 11-bit duty resolution. In drive/brake mode the effective drive is 1 − PWM duty: keep that mapping in a host-tested helper. Re-arming from sleep allows ≥ 5 µs high plus 50 µs before the driver drives.
+- Boot safety: during reset, boot and flashing the ESP32 isn't driving IN1/IN2, and the driver's 100 kΩ pull-downs are weak. Fit a 4.7 kΩ pull-down to GND on all four IN pins. A multimeter check (each IN pin below 0.5 V, the DRV8871 logic-low maximum, through reset, boot and flashing, wheels off the ground) only finds a steady level: it averages over short pulses, and the driver can wake on one as short as 5 µs, so passing it doesn't prove there are none. Keep the wheels raised whenever the board is reset or flashed with the pack on.
 - Current limit: 30 kΩ R_lim gives I_TRIP = 64/30 ≈ 2.1 A (1.97–2.30 A over the datasheet's spread). It is a peak trip, not a continuous rating: keep the boards in open air and avoid sustained stalls.
 
 - Encoder VCC from the board's **3.3 V** pin (the ESP32-S3 inputs are not 5 V tolerant).
 - A 100 nF ceramic capacitor across each motor's terminals; twist each motor's two wires together.
 - Seller's wire colours (JGB37-520 listing, Amazon.ca): red/white motor power; blue encoder +, black encoder −; yellow/green encoder A/B. Confirm against the encoder board before connecting.
-- Encoder supply voltage and output type aren't stated. Keep A/B disconnected from the ESP32 until both channels have been measured with the encoder on 3.3 V: turn the wheel slowly, stop it at several positions, and check that high is ≤ 3.3 V and low is near 0 V on each channel.
+- Encoder supply voltage and output type aren't stated. Keep A/B disconnected from the ESP32 until both channels have been measured with the encoder on 3.3 V: turn the wheel slowly, stop it at several positions, and check on each channel that low is near 0 V and high is between 2.5 V and 3.3 V (the ESP32-S3 only guarantees a high from 0.75 × 3.3 V = 2.475 V). If high is too low or floating, the output needs a pull-up resistor to 3.3 V.

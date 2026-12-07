@@ -5,11 +5,11 @@
 
 **A two-wheeled robot that balances itself and gets back up when you push it.** Named after the Daruma doll: fall seven times, stand up eight.
 
-> **Status:** early development. The physics simulation and the first controller run in CI; the hardware is being assembled. Nothing has been measured on the real robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
+> **Status:** early development. The physics simulation and the first controller run in CI; the hardware is being assembled. Parts have been weighed and measured, but nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
 
 ## How it works
 
-An ESP32-S3 reads a 6-axis IMU (inertial measurement unit) over SPI about 400 times a second, fuses the accelerometer and gyro into a tilt angle, and drives two encoder gearmotors to keep the wheels under the centre of mass. A cascaded controller does the balancing: an outer loop turns a wheel-speed error into a lean angle, and an inner loop turns the lean error into motor voltage. A linear-quadratic regulator (LQR) designed from an identified model of the real robot will be compared against it on identical tests.
+The design: an ESP32-S3 reads a 6-axis IMU (inertial measurement unit) over SPI about 400 times a second, fuses the accelerometer and gyro into a tilt angle, and drives two encoder gearmotors to keep the wheels under the centre of mass. A cascaded controller does the balancing: an outer loop turns a wheel-speed error into a lean angle, and an inner loop turns the lean error into motor voltage. A linear-quadratic regulator (LQR) designed from an identified model of the real robot will be compared against it on identical tests.
 
 The controller is designed and tested in simulation first. The C control code that runs on the robot is compiled on the host in CI and must match the Python reference bit for bit.
 
