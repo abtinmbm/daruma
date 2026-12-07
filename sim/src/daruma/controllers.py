@@ -143,3 +143,12 @@ class BalanceController:
         out = self.cascade.update(tilt, rate, float(speed), float(F32(speed_ref)), self.dt)
         self.ok = math.isfinite(out)
         return out if self.ok else None
+
+
+def motor_duties(volts: float, v_battery: float, duty_max: int) -> tuple[int, int] | None:
+    """DRV8871 input duties (IN1, IN2) for an average motor voltage; None = motors off. Mirrors motor_pwm.c."""
+    if not (math.isfinite(volts) and 6.0 <= v_battery <= 13.0):
+        return None
+    drive = min(F32(abs(F32(volts)) / F32(v_battery)), F32(1.0))
+    braking = duty_max - int(F32(F32(drive * F32(duty_max)) + F32(0.5)))
+    return (duty_max, braking) if volts >= 0 else (braking, duty_max)

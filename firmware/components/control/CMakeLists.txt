@@ -1,4 +1,4 @@
-idf_component_register(SRCS "balance.c" "pid.c" "speed_est.c"
+idf_component_register(SRCS "balance.c" "motor_pwm.c" "pid.c" "speed_est.c"
                        INCLUDE_DIRS "include"
                        REQUIRES fusion)
 
