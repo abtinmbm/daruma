@@ -16,3 +16,4 @@ date,metric,value,unit,method,evidence,commit,note
 2026-12-06,hw.mass.breadboard_esp32_g,47,g,"half breadboard with the DIYmall ESP32-S3 inserted, no jumper wires","manual:Abtin, kitchen scale (1 g resolution), 2026-12-06",cbaec06+dirty,"resolution 1 g, single reading"
 2026-12-06,hw.mass.electronics_g,13,g,2 DRV8871 boards + R-78E regulator + LSM6DSOX board weighed together,"manual:Abtin, kitchen scale (1 g resolution), 2026-12-06",cbaec06+dirty,"resolution 1 g, single reading"
 2026-12-06,hw.mass.switch_g,10,g,rocker switch alone,"manual:Abtin, kitchen scale (1 g resolution), 2026-12-06",cbaec06+dirty,"resolution 1 g, single reading"
+2026-12-09,hw.mass.plate_g,27,g,"Each laser-cut 1/8 in acrylic plate (top and bottom, masking paper still on) weighed separately; both read the same","manual:Abtin, kitchen scale (1 g resolution), 2026-12-09",fc4f36a,"resolution 1 g; per plate, masking paper included"
