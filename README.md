@@ -5,7 +5,10 @@
 
 **A two-wheeled robot that balances itself and gets back up when you push it.** Named after the Daruma doll: fall seven times, stand up eight.
 
-> **Status:** early development. The physics simulation and the first controller run in CI; the hardware is being assembled. Parts have been weighed and measured, but nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
+> **Status:** chassis designed and cut, robot not yet assembled. The parts have arrived and been measured, the chassis plates are laser cut, and a revised pair is ready for a re-cut. The simulation, the controller and the motor and encoder drivers are written and tested in CI. Nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
+
+<p align="center"><img src="docs/media/model_v2.png" width="600" alt="3D model of the robot: two acrylic decks on brass standoffs, battery pack on top, motors and wheels underneath"></p>
+<p align="center"><em>The design model, drawn from the measured parts. A render, not a photo: the robot is not assembled yet.</em></p>
 
 ## How it works
 
@@ -32,7 +35,51 @@ uv sync
 uv run pytest -q
 ```
 
-The C test needs `gcc` on the PATH. The firmware builds with ESP-IDF v6.1 (`idf.py build` in `firmware/`).
+The C tests need `gcc` on the PATH. The firmware builds with ESP-IDF v6.1 (`idf.py build` in `firmware/`).
+
+## Hardware
+
+| Part | Choice |
+| --- | --- |
+| Controller | ESP32-S3 (N16R8) on a breadboard |
+| IMU | Adafruit LSM6DSOX, 6-axis, over SPI |
+| Motors | Two JGB37-520 12 V gearmotors with Hall encoders, 30:1 |
+| Drivers | Two Adafruit DRV8871, one per motor |
+| Power | 8 × AA NiMH through a fuse and a switch; a Recom R-78E 5 V regulator for the logic |
+| Chassis | Two laser-cut 1/8" acrylic plates on four M3 hex standoffs |
+
+The full list with prices and sources is in [`docs/bom.md`](docs/bom.md), and every pin and wire in [`docs/wiring.md`](docs/wiring.md).
+
+### Chassis: plates drawn as code, then laser cut
+
+The chassis is two 124 × 70 mm acrylic plates, 35 mm apart. The motors hang on brackets under the bottom plate, which also carries the breadboard and both drivers. The top plate carries the battery pack, the fuse, the switch and the IMU.
+
+There is no hand-drawn CAD. Every hole, slot and cutout is computed in Python ([`sim/src/daruma/chassis.py`](sim/src/daruma/chassis.py)) from dimensions measured on the parts in hand: the bracket holes come from the real motor brackets, not the listing. Tests ([`sim/tests/test_chassis.py`](sim/tests/test_chassis.py)) check the layout: parts don't overlap, holes fit their screws, enough acrylic stays between cuts, the corner posts line up between the plates, and the battery holder is boxed in by the straps. [`cad/plate.py`](cad/plate.py) then writes the DXF files for the laser cutter: red lines are cuts, blue lines are engraving. The engraved outlines show where each part goes, so it goes back in the same place.
+
+<p align="center"><img src="docs/media/plates_v2.png" width="520" alt="Laser-cut drawing of the two plates: top plate above, bottom plate below; red cut lines, blue engraved outlines"></p>
+<p align="center"><em>The current drawing: top plate above, bottom plate below.</em></p>
+
+The same dimensions feed a 3D model of the whole robot, used to check clearances before cutting. Below, the top deck is removed to show the breadboard and drivers.
+
+<p align="center"><img src="docs/media/model_v2_bottom_deck.png" width="520" alt="3D model with the top deck removed, showing the ESP32 on the breadboard and a driver at each end"></p>
+
+**Where it stands:**
+- **First cut:** both plates were laser cut. Every hole, slot and engraving matched the drawing, and the fit tests passed: the plates line up, the bracket holes line up and the switch snaps into its cutout. The screw-through test waits for the M3 hardware.
+- **Second version, drawn for a re-cut:**
+  - two crossed straps through a second pair of slots, so the battery holder can't move in any direction but still lifts out for charging;
+  - a notch in the bottom plate for each motor's cable;
+  - each driver turned so its terminals face its own motor;
+  - engraved outlines for the fuse holder, the lever connectors and the regulator.
+
+## Firmware and simulation
+
+- **Simulation** (`sim/`): a physics model built from the measured wheels and part masses, with a simulated IMU (noise and bias) and the closed loop at the real control rate. The cascaded controller is tuned there and checked across a range of motor and mass values.
+- **Control code in C** (`firmware/components/control`, `fusion`): the complementary filter, the PID, the wheel-speed estimator and the full balance step. Each is compiled on the host in CI and checked against the Python reference on the same inputs.
+- **Motor driver** ([`motors.c`](firmware/components/drivers/motors.c)): off at boot and until deliberately armed. A watchdog stops the motors when commands stop arriving, and they cut out when the supply voltage dips.
+- **Encoder driver** ([`encoders.c`](firmware/components/drivers/encoders.c)): quadrature counting on the ESP32-S3's pulse counter, tested against a fake counter.
+- **Next:**
+  - the IMU driver over SPI, the control task, and serial telemetry with live gain changes;
+  - then assembly and a step-by-step bring-up with the wheels off the ground.
 
 ## Roadmap
 
