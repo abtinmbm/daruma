@@ -39,7 +39,6 @@ def test_hole_sizes_fit_the_screws():
     for h in c.bracket_holes() + c.corner_posts():
         assert 3.2 <= h.d <= 3.6, "M3 clearance"
     assert c.M3_CLEAR_D >= c.BRACKET_HOLE_D  # no tighter than the bracket's own holes
-    assert 5.5 <= c.M3_CSK_D <= 7.0, "countersink mark around an M3 flat head"
 
 
 def test_screws_are_long_enough():
@@ -50,6 +49,7 @@ def test_screws_are_long_enough():
 
 def test_switch_cutout_takes_the_body_and_the_rim_covers_it():
     cut = next(s for s in c.top_plate().cuts if s.what == "switch cutout")
+    assert (cut.w, cut.h) == pytest.approx((19.40, 12.2))  # the filed cutout, where the switch snaps in firmly
     assert cut.w >= c.SWITCH_BODY[0] + 0.2 and cut.h >= c.SWITCH_BODY[1] + 0.2
     assert cut.w <= c.SWITCH_RIM[0] - 1.0 and cut.h <= c.SWITCH_RIM[1] - 1.0
 
@@ -58,7 +58,7 @@ def test_cuts_keep_enough_acrylic_between_them_and_to_the_edge(plate):
     for a, b in itertools.combinations(plate.cuts, 2):
         assert c.gap(a, b) >= c.MIN_WEB, f"{a.what} / {b.what}: {c.gap(a, b):.2f} mm"
     for s in plate.cuts:
-        assert c.edge_web(s, plate.notch) >= c.MIN_WEB, f"{s.what}: {c.edge_web(s, plate.notch):.2f} mm to the edge"
+        assert c.edge_web(s, plate.notches) >= c.MIN_WEB, f"{s.what}: {c.edge_web(s, plate.notches):.2f} mm to the edge"
 
 
 def test_parts_fit_on_the_plate_without_overlapping(plate):
@@ -73,23 +73,22 @@ def test_parts_fit_on_the_plate_without_overlapping(plate):
 
 def test_parts_do_not_cover_holes_they_must_not(plate):
     """Corner posts stay clear of every part; on the top plate no part sits over a cut except the switch over its own
-    cutout and the IMU (on spacers) over its wire hole. The breadboard and drivers may sit over the flush countersunk
-    bracket screws."""
+    cutout and the IMU (on spacers) over its wire hole. The breadboard and drivers sit on foam pads over the bracket
+    screw heads."""
     allowed = {("switch rim", "switch cutout"), ("IMU", "IMU wires"), ("IMU", "IMU M2.5")}
     on_top = {k: v for k, v in plate.footprints.items() if "below" not in k}
     for (name, f), cut in itertools.product(on_top.items(), plate.cuts):
-        if cut.what == "bracket M3 countersunk" or (name, cut.what) in allowed:
+        if cut.what == "bracket M3" or (name, cut.what) in allowed:
             continue
         need = 0.0 if (name, cut.what) == ("battery", "battery strap") else 0.5  # strap slots hug the battery sides
         assert c.gap(f, cut) >= need, f"{name} covers {cut.what}"
 
 
-def test_cable_notch_clears_the_parts(plate):
-    nw, nd = plate.notch
-    notch = c.RoundRect(0, -c.PLATE_D / 2 + nd / 2, nw, nd, 0, "notch")
-    for name, f in plate.footprints.items():
-        if "below" not in name:
-            assert c.gap(f, notch) >= 0.5, name
+def test_cable_notches_clear_the_parts(plate):
+    for notch in c.notch_boxes(plate.notches):
+        for name, f in plate.footprints.items():
+            if "below" not in name:
+                assert c.gap(f, notch) >= 0.5, name
 
 
 def test_corner_posts_line_up_between_the_plates():
@@ -119,7 +118,8 @@ def test_nothing_pending_before_cutting():
 
 def test_dxf_export_round_trips(tmp_path):
     paths = c.export(tmp_path)
-    assert [p.name for p in paths] == ["bottom_plate.dxf", "top_plate.dxf", "plates_sheet.dxf"]
+    v = c.VERSION
+    assert [p.name for p in paths] == [f"bottom_plate_v{v}.dxf", f"top_plate_v{v}.dxf", f"plates_sheet_v{v}.dxf"]
     for p, plate in zip(paths[:2], c.plates(), strict=True):
         doc = ezdxf.readfile(p)
         assert doc.units == ezdxf.units.MM
@@ -141,3 +141,116 @@ def test_dxf_export_round_trips(tmp_path):
     assert len(sheet.query('*[layer=="CUT"]')) == sum(
         len(ezdxf.readfile(p).modelspace().query('*[layer=="CUT"]')) for p in paths[:2]
     )
+
+
+# ---- version 2 (re-cut): battery held by two crossed straps, snap clip on the back wall --------------------------
+def _slots(what="battery strap"):
+    return [s for s in c.top_plate().cuts if s.what == what]
+
+
+def test_two_strap_pairs_box_in_the_battery_holder():
+    b = c.battery_footprint()
+    x0, y0, x1, y1 = b.bbox()
+    side = [s for s in _slots() if s.w < s.h]
+    ends = [s for s in _slots() if s.w > s.h]
+    assert len(side) == 2 and len(ends) == 2
+    strap_w, strap_t = 20.0, 2.0  # a <= 20 mm Velcro strap, up to ~2 mm thick
+    for s in side + ends:
+        sx0, sy0, sx1, sy1 = s.bbox()
+        # side slots get more play (the strap turns 90 degrees in them); end slots stay thin for the front web
+        play = 0.8 if s in side else 0.5
+        assert max(s.w, s.h) >= strap_w + 1.5 and min(s.w, s.h) >= strap_t + play
+        assert c.gap(s, b) == pytest.approx(0.1, abs=1e-9)  # hugging the wall, outside the outline
+    assert {round(math.copysign(1, s.x)) for s in side} == {-1, 1}
+    assert min(s.y for s in ends) < y0 and max(s.y for s in ends) > y1  # one beyond each end wall
+    assert ends[0].x == ends[1].x  # one straight strap front to back
+
+
+def test_snap_clip_stays_inside_the_plate_and_clear_of_the_end_strap():
+    front, back = c.end_wall_y()
+    clip_face = back - c.BATTERY_CLIP_PROUD
+    assert clip_face > -c.PLATE_D / 2 + 0.9, "clip overhangs the back edge"
+    # holder measured 57.44 mm, clip 6.68 mm proud (2026-12-11): even 0.74 mm further back, the clip stays inside
+    assert clip_face - 0.74 > -c.PLATE_D / 2
+    clip_x = (c.CLIP_MARK[0] - c.CLIP_MARK[1] / 2 - 2.0, c.CLIP_MARK[0] + c.CLIP_MARK[1] / 2 + 2.0)  # +-2 mm
+    end = [s for s in _slots() if s.w > s.h][0]
+    strap_x1 = end.x + 10.0  # a 20 mm strap centred in its slot
+    assert strap_x1 < clip_x[0] - 3.0, "end strap would run over the snap clip"
+    assert clip_x[0] >= 0 and clip_x[1] <= c.BATTERY[0] / 2  # the clip is on the right half of the wall
+
+
+def test_battery_stays_nearly_centred_front_to_back():
+    """Dynamics check (2026-12-10): 1 mm of battery shift moves the body COM ~0.29 mm; keep it under ~1 mm."""
+    assert abs(c.BATTERY_POS[1]) * 0.29 < 1.0
+    assert c.BATTERY_POS[0] == 0.0
+
+
+def test_top_plate_has_no_notch_and_the_bottom_has_one_per_motor_cable():
+    assert c.top_plate().notches == []
+    assert len(c.outline_points([])) == 8  # four straight edges and four rounded corners only
+    back, front = sorted(c.bottom_plate().notches, key=lambda n: n[3])
+    assert back == (0.0, 24.0, 6.0, -1)  # as cut on 2026-12-09
+    # each notch passes its motor's cable: the plug sits at x = +-10.4 (encoder end, 7.8-13.1 mm from the centre)
+    # (the cable, ~3.2 mm across, may lean up to 3 mm toward the centre over its ~25 mm climb)
+    for (x, w, _, _e), plug_x in ((back, -10.4), (front, 10.4)):
+        crossing = plug_x - math.copysign(min(3.0, abs(plug_x - x)), plug_x - x)
+        assert abs(crossing - x) <= w / 2 - 1.6 - 0.5
+    # and stays between the motor brackets (inner edge 19.69 mm from the centre), clear of the breadboard
+    bx = c.PLATE_W / 2 - c.BRACKET_BASE[0]
+    for x, w, _, _ in (back, front):
+        assert -bx <= x - w / 2 and x + w / 2 <= bx
+    assert len(c.outline_points(c.bottom_plate().notches)) == 8 + 2 * 6  # each notch: 2 mouth + 2 rounded corners
+
+
+def test_driver_terminals_face_their_motor_cable():
+    assert c.DRIVER_TERMINALS == {"L": -1, "R": 1}  # right plug faces front, left plug faces back
+
+
+def test_fuse_holder_tie_slots_take_holders_up_to_20_mm_wide():
+    a, b = sorted(_slots("fuse holder zip tie"), key=lambda s: s.x)
+    assert (b.x - b.w / 2) - (a.x + a.w / 2) >= 20.0
+    f = c.top_plate().footprints["fuse holder"]
+    assert f.w >= 18.0 and f.h >= 36.0
+
+
+def test_under_plate_parts_stay_clear_of_the_straps_posts_and_imu_screws():
+    p = c.top_plate()
+    below = {k: v for k, v in p.footprints.items() if "below" in k}
+    assert len(below) == 3
+    side = [s for s in _slots() if s.w < s.h]
+    end = [s for s in _slots() if s.w > s.h][0]
+    side_run = c.RoundRect(0, 0, 2 * c.STRAP_SLOT_X, 20.0, 0, "side strap under the plate")
+    end_run = c.RoundRect(end.x, 0, 20.0, c.PLATE_D - 6, 0, "end strap under the plate")
+    for name, f in below.items():
+        x0, y0, x1, y1 = f.bbox()
+        assert x0 > -c.PLATE_W / 2 and x1 < c.PLATE_W / 2 and y0 > -c.PLATE_D / 2 and y1 < c.PLATE_D / 2, name
+        for run in (side_run, end_run):
+            assert c.gap(f, run) >= 1.0, f"{name} under a strap"
+        for cut in c.corner_posts() + c.imu_holes():
+            assert c.gap(f, cut) >= 2.5, f"{name} on a post or IMU nut"  # nut / standoff ~2.75 mm radius
+        for s in side:
+            assert c.gap(f, s) >= 1.0
+    for a, b in itertools.combinations(below.values(), 2):
+        assert c.gap(a, b) >= 2.0
+
+
+def test_drivers_sit_in_the_end_strips_clear_of_the_posts():
+    p = c.bottom_plate()
+    for side in ("L", "R"):
+        d = p.footprints[f"driver {side}"]
+        for post in c.corner_posts():
+            assert c.gap(d, post) >= 3.5, "no room for the standoff and the terminal wires"
+        assert c.gap(d, p.footprints["breadboard"]) >= 0.2
+    # right driver: its terminal blocks (~7.5 mm deep) stay outside the ESP32 board's width (+-12.61), where the
+    # USB plug (UART port, y -12.7..-0.5) overhangs the breadboard end
+    r, t = p.footprints["driver R"], c.DRIVER_TERMINALS["R"]
+    edge = r.y + t * r.h / 2
+    zone = sorted((edge, edge - t * 7.5))
+    assert zone[0] > 12.61 + 1.5 or zone[1] < -12.61 - 1.5
+    # terminal pins (3.75 mm in from the terminal edge, 2 mm under the board) miss the pan heads (r 2.8) under it
+    for side in ("L", "R"):
+        d, t = p.footprints[f"driver {side}"], c.DRIVER_TERMINALS[side]
+        pin_y = d.y + t * (d.h / 2 - 3.75)
+        for h in c.bracket_holes():
+            if abs(h.x - d.x) < d.w / 2:
+                assert abs(pin_y - h.y) >= 2.8 + 0.8 + 0.5, side
