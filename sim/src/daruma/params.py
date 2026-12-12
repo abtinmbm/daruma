@@ -48,8 +48,8 @@ class RobotParams:
     gyro_bias_rad_s: float = math.radians(0.5)  # residual bias after the startup calibration
     accel_lsb_g: float = 0.122e-3  # g per count at the +-4 g full scale
     accel_full_scale_g: float = 4.0
-    gyro_lsb_rad_s: float = math.radians(17.5e-3)  # rad/s per count at the +-500 dps full scale
-    gyro_full_scale_rad_s: float = math.radians(500.0)
+    gyro_lsb_rad_s: float = math.radians(70e-3)  # rad/s per count at the +-2000 dps full scale
+    gyro_full_scale_rad_s: float = math.radians(2000.0)  # a hard hit turns the body faster than 500 dps
     provenance: dict[str, str] = field(
         default_factory=lambda: {
             "g": "CONSTANT",
@@ -76,8 +76,8 @@ class RobotParams:
             "gyro_bias_rad_s": "ESTIMATE: datasheet zero-rate level is +-1 dps typ.; assume half remains after calibration",
             "accel_lsb_g": "ESTIMATE: datasheet typ. sensitivity at +-4 g (LSM6DSOX); config choice",
             "accel_full_scale_g": "ESTIMATE: config choice, +-4 g full scale (not a physical estimate)",
-            "gyro_lsb_rad_s": "ESTIMATE: datasheet typ. sensitivity at +-500 dps (LSM6DSOX); config choice",
-            "gyro_full_scale_rad_s": "ESTIMATE: config choice, +-500 dps full scale (not a physical estimate)",
+            "gyro_lsb_rad_s": "ESTIMATE: datasheet typ. sensitivity at +-2000 dps (LSM6DSOX); config choice",
+            "gyro_full_scale_rad_s": "ESTIMATE: config choice, +-2000 dps full scale (not a physical estimate)",
         }
     )
 

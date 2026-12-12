@@ -111,6 +111,15 @@ def test_november_results_still_reproduce() -> None:
     assert max_recovered_push(old, cand) == pytest.approx(1.013671875)  # sim.pid.max_recovered_push_ns
 
 
+@pytest.mark.parametrize("push", [2.0, -2.0, 3.0, -3.0])
+def test_motors_go_off_after_a_hit_too_hard_to_recover(push: float) -> None:
+    """2 N s turns the body faster than 500 dps, 3 N s faster than the gyro can read at all."""
+    r = simulate(P, GAINS, 0.0, 3.0, push_impulse_ns=push)
+    fallen = np.abs(r.theta_deg) > 45.0
+    assert fallen.any()
+    assert r.t[np.nonzero(r.voltage)[0][-1]] - r.t[fallen.argmax()] < 0.02  # s, from 45 degrees to motors off
+
+
 def test_simulation_is_deterministic_for_a_seed() -> None:
     a = simulate(P, GAINS, theta0_deg=10.0, duration_s=1.0, seed=3)
     b = simulate(P, GAINS, theta0_deg=10.0, duration_s=1.0, seed=3)

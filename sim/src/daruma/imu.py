@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from daruma.fusion import F32
 from daruma.model import State
 from daruma.params import RobotParams
 
@@ -35,6 +36,7 @@ class ImuSample:
     accel_fwd_g: float  # body-forward specific force, g
     accel_up_g: float  # body-up specific force, g
     gyro_rad_s: float  # rate about the axle, rad/s (positive = tipping forward)
+    gyro_ok: bool = True  # False: at its limit, so the body turns faster than this says. A fault: motors off
 
 
 def specific_force(state: State, x_ddot: float, theta_ddot: float, p: RobotParams) -> tuple[float, float]:
@@ -55,6 +57,25 @@ def specific_force(state: State, x_ddot: float, theta_ddot: float, p: RobotParam
 
 
 INT16_MAX = 32767  # the output registers are signed 16-bit
+GYRO_MAX_COUNTS = 28500  # at or past this the gyro counts as saturated. Matches IMU_GYRO_MAX_COUNTS in imu_regs.h
+
+
+def decode_registers(regs: bytes) -> tuple[float, float, float, bool] | None:
+    """(accel forward g, accel up g, gyro rad/s, accel is new) from registers 0x1E to 0x2D; None = motors off.
+
+    Mirrors imu_regs_decode in imu_regs.c. The simulation doesn't go through registers; it applies the same
+    gyro limit in read_imu.
+    """
+    status = regs[0]
+    if not status & 0x02 or status & ~0x07:
+        return None
+    gyro = np.frombuffer(regs, "<i2", count=3, offset=4).astype(int)
+    accel = np.frombuffer(regs, "<i2", count=3, offset=10).astype(int)
+    if np.any(np.abs(gyro) >= GYRO_MAX_COUNTS):
+        return None
+    g_per_count, rad_s_per_count = F32(0.122e-3), F32(math.radians(70e-3))
+    fwd, up, rate = F32(-accel[1]) * g_per_count, F32(accel[2]) * g_per_count, F32(gyro[0]) * rad_s_per_count
+    return float(fwd), float(up), float(rate), bool(status & 0x01)
 
 
 def quantise(value: float, lsb: float, full_scale: float) -> float:
@@ -70,8 +91,10 @@ def read_imu(state: State, x_ddot: float, theta_ddot: float, p: RobotParams, rng
     ax = f_fwd / p.g + rng.normal(0.0, p.accel_noise_g)
     az = f_up / p.g + rng.normal(0.0, p.accel_noise_g)
     w = state[3] + p.gyro_bias_rad_s + rng.normal(0.0, p.rate_noise_rad_s)
+    gyro = quantise(w, p.gyro_lsb_rad_s, p.gyro_full_scale_rad_s)
     return ImuSample(
         accel_fwd_g=quantise(ax, p.accel_lsb_g, p.accel_full_scale_g),
         accel_up_g=quantise(az, p.accel_lsb_g, p.accel_full_scale_g),
-        gyro_rad_s=quantise(w, p.gyro_lsb_rad_s, p.gyro_full_scale_rad_s),
+        gyro_rad_s=gyro,
+        gyro_ok=abs(gyro) < GYRO_MAX_COUNTS * p.gyro_lsb_rad_s,
     )

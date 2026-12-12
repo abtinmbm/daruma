@@ -123,6 +123,7 @@ def simulate(
             _, x_ddot, _, theta_ddot = derivative(state, v_applied, p)
             imu = read_imu(state, x_ddot, theta_ddot, p, rng)
             rate_meas = imu.gyro_rad_s
+            ctrl.ok = ctrl.ok and imu.gyro_ok
             acc = accel_angle(imu.accel_fwd_g, imu.accel_up_g)
             v_cmd = ctrl.step(rate_meas, acc, encoder_counts(state, p), speed_ref)
             theta_meas = float(ctrl.tilt.angle)

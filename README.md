@@ -77,8 +77,9 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 - **Control code in C** (`firmware/components/control`, `fusion`): the complementary filter, the PID, the wheel-speed estimator and the full balance step. Each is compiled on the host in CI and checked against the Python reference on the same inputs.
 - **Motor driver** ([`motors.c`](firmware/components/drivers/motors.c)): off at boot and until deliberately armed. A stop takes all four driver inputs low in the same instant. Late commands, and commands based on old sensor data, are refused; a watchdog stops the motors when commands stop arriving, and they cut out when the supply voltage dips. Tested on the host against fake pins, PWM and clock.
 - **Encoder driver** ([`encoders.c`](firmware/components/drivers/encoders.c)): quadrature counting on the ESP32-S3's pulse counter, tested against a fake counter.
+- **IMU driver** ([`imu.c`](firmware/components/drivers/imu.c)): 416 samples a second over SPI, each one waking the control task by interrupt. A missing sample, a loose wire or a gyro at its limit counts as a fault. Tested against a fake sensor.
 - **Next:**
-  - the IMU driver over SPI, the control task, and serial telemetry with live gain changes;
+  - the battery reading, the control task, and serial telemetry with live gain changes;
   - then assembly and a step-by-step bring-up with the wheels off the ground.
 
 ## Roadmap

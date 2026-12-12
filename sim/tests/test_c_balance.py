@@ -75,8 +75,10 @@ def c(lib: ctypes.CDLL) -> CBalance:
     return CBalance(lib)
 
 
-@pytest.mark.parametrize(("theta0", "push"), [(10.0, 0.3), (0.0, -0.3), (5.0, 1.0)])  # the last one falls over
+@pytest.mark.parametrize(("theta0", "push"), [(10.0, 0.3), (0.0, -0.3), (5.0, 1.0), (0.0, 2.0), (0.0, -2.0)])
 def test_c_reproduces_a_simulated_run_bit_for_bit(c: CBalance, theta0: float, push: float) -> None:
+    """The last three fall over. At 2 N s the body turns faster than 500 dps: with the gyro set to that range, the tilt
+    estimate fell behind, never reached 45 degrees, and the motors stayed on."""
     r = simulate(P, CascadeGains(), theta0, 4.0, seed=8, push_impulse_ns=push)
     counts = [encoder_counts(s, P) for s in r.state[:-1]]  # the last state of a fall is clipped to 90 degrees
     start = float(np.float32(r.acc_angle[0]))

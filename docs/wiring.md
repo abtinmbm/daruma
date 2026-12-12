@@ -7,11 +7,11 @@
 | GPIO | Signal | Connected to | Notes |
 |---|---|---|---|
 | 3V3 pin | IMU power | IMU VIN, and GND to GND | 3.3 V, not 5 V: the breakout's pull-ups and level shifting follow VIN |
-| 12 | SPI SCK | IMU SCL/SCK | SPI2 via GPIO matrix |
+| 12 | SPI SCK | IMU SCL/SCK | SPI2 on its own pins, 4 MHz (the sensor allows 10) |
 | 11 | SPI MOSI | IMU SDA/SDI | |
 | 13 | SPI MISO | IMU DO/SDO | |
 | 10 | SPI CS | IMU CS | |
-| 9 | IMU INT1 | IMU INT1 | data-ready interrupt, wakes the control task |
+| 9 | IMU INT1 | IMU INT1 | 75 µs high pulse per sample, wakes the control task. Must not be pulled high: high when the sensor powers up selects another interface. The sensor has its own pull-down |
 | 4 | Left encoder A | left motor encoder A | PCNT unit 0, 3.3 V |
 | 5 | Left encoder B | left motor encoder B | |
 | 6 | Right encoder A | right motor encoder A | PCNT unit 1, 3.3 V |
