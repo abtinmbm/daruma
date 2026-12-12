@@ -108,6 +108,8 @@ def november_2026_params() -> RobotParams:
         "motor_kt": 0.172,
         "motor_r": 3.43,
         "imu_height": 0.08,
+        "gyro_lsb_rad_s": math.radians(17.5e-3),  # +-500 dps
+        "gyro_full_scale_rad_s": math.radians(500.0),
     }
     now = RobotParams()
     return replace(now, **old, provenance={**now.provenance, **dict.fromkeys(old, note)})

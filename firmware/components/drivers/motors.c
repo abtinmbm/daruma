@@ -1,5 +1,7 @@
 #include "motors.h"
 
+#include <stddef.h>
+
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "esp_attr.h"
