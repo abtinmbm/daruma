@@ -69,6 +69,27 @@ class WheelSpeedEstimator:
         return float(F32(delta) * self.scale)
 
 
+WHEEL_CHECK_WINDOW = 8  # control periods, matches wheel_check.h
+WHEEL_CHECK_MAX_COUNTS = 40  # counts the wheels may move apart within the window, matches wheel_check.h
+
+
+class WheelCheck:
+    """Faults when the wheels move apart, which the same voltage on both shouldn't cause. Mirrors wheel_check.c."""
+
+    def __init__(self, left: int, right: int) -> None:
+        self.history = [left - right] * WHEEL_CHECK_WINDOW
+        self.head = 0
+        self.ok = True
+
+    def step(self, left: int, right: int) -> bool:
+        """False = motors off, until a new WheelCheck."""
+        moved = (left - right - self.history[self.head] + 2**31) % 2**32 - 2**31  # int32 wrap, like the C code
+        self.history[self.head] = left - right
+        self.head = (self.head + 1) % WHEEL_CHECK_WINDOW
+        self.ok = self.ok and abs(moved) <= WHEEL_CHECK_MAX_COUNTS
+        return self.ok
+
+
 @dataclass
 class CascadeGains:
     """Gains of the cascaded balance controller (outer speed loop -> inner angle loop).

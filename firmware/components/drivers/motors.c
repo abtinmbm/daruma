@@ -36,6 +36,10 @@ static const int PINS[] = {LEFT_IN1, LEFT_IN2, RIGHT_IN1, RIGHT_IN2};
 /* Motors off if this long passes without a motors_drive (the control period is 2.4 ms). */
 #define WATCHDOG_US 10000
 
+/* Level 4 trips at about 2.84 V, the default at about 2.44 V. Both are below the 3.0 V the chip is specified
+ * for, so this is a last resort. An old local sdkconfig keeps the old level: delete it and build again. */
+_Static_assert(CONFIG_ESP_BROWNOUT_DET_LVL == 4, "brownout level must be 4, see sdkconfig.defaults");
+
 /* Guards the state below and every write to the PWM, so no task can switch a pin back on after another turned
  * it off. */
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
