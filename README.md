@@ -69,7 +69,7 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
   - two crossed straps through a second pair of slots, so the battery holder can't move in any direction but still lifts out for charging;
   - a notch in the bottom plate for each motor's cable;
   - each driver turned so its terminals face its own motor;
-  - engraved outlines for the fuse holder, the lever connectors and the regulator.
+  - tie slots for the fuse holder, and engraved outlines for the lever connectors and the regulator.
 
 ## Firmware and simulation
 
