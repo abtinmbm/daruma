@@ -8,7 +8,8 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 - **Owned:** the capacitors are rated 50 V; the 5 A fuses (item 9), zip ties (13d) and one Velcro strap (13b).
 - **Bought (local), December 9–10:** 6 flag spade connectors (item 13a: no longer needed, the switch came with leads), a sticky-back hook-and-loop roll (13c, spare) and Wago 221-415 lever connectors (item 16, pack of 10).
 - **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Submitted (`plates_sheet_v2.dxf`); waiting for pick-up.
-- **Still to buy, one trip:** the fuse holder (item 9), items 10, 11, 11a and 13 (plate posts, bracket screws, IMU screws, foam tape) and a second strap (13b).
+- **Ordered:** the fuse holder (item 9), December 12.
+- **Still to buy, one trip:** items 10, 11, 11a and 13 (plate posts, bracket screws, IMU screws, foam tape) and a second strap (13b).
 
 ## Required
 
