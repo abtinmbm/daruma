@@ -19,12 +19,13 @@
 #define WHEEL_CHECK_WINDOW 8 /* control periods, 19 ms at 416 Hz */
 /* Counts the wheels may move apart within the window: about 10 rad/s, or the robot turning at 100 deg/s.
  * Starting value from the motor model, which has no turning: only a centred push is checked in simulation.
- * Log the largest difference at bring-up before settling it. */
-#define WHEEL_CHECK_MAX_COUNTS 40
+ * Read `largest` after each run at bring-up before settling it. */
+#define WHEEL_CHECK_MAX_COUNTS 40u
 
 typedef struct {
     uint32_t history[WHEEL_CHECK_WINDOW]; /* left - right at the last readings */
     uint32_t head;                        /* index of the oldest one */
+    uint32_t largest;                     /* counts moved apart within a window, since wheel_check_init */
     bool ok;                              /* false = faulted; only wheel_check_init clears it */
 } wheel_check_t;
 

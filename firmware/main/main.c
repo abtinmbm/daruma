@@ -1,50 +1,87 @@
 /*
  * Daruma firmware entry point.
  *
- * Holds the motors off, starts the encoders, reports the build and checks the control library. The other
- * drivers (IMU, battery), the control task and serial telemetry come next.
+ * Holds the motors off, sets up the drivers, starts the control task and prints what it does. Serial
+ * telemetry and changing gains while running come next.
  */
-#include "comp_filter.h"
+#include <inttypes.h>
+
+#include "battery.h"
+#include "control_task.h"
 #include "encoders.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "motors.h"
-#include "pid.h"
 
 static const char *TAG = "daruma";
 
+#define IMU_SETUP_MS 1000 /* takes about 0.2 s */
+#define LOOK_MS 100
+
+static const char *reason_text(robot_reason_t reason) {
+    switch (reason) {
+        case ROBOT_NOT_ARMED_YET:
+            return "not armed yet";
+        case ROBOT_BUTTON:
+            return "button pressed";
+        case ROBOT_IMU:
+            return "no usable IMU sample";
+        case ROBOT_MISSED:
+            return "missed an IMU sample";
+        case ROBOT_ENCODERS:
+            return "encoders can't be read";
+        case ROBOT_BATTERY:
+            return "battery low or can't be read";
+        case ROBOT_WHEELS_APART:
+            return "wheels moved apart";
+        case ROBOT_BALANCE:
+            return "fell over, or impossible speed or number";
+        case ROBOT_STALL:
+            return "wheel not turning";
+        case ROBOT_MOTORS:
+            return "motor driver refused";
+        case ROBOT_NO_OFFSET:
+            return "can't arm: leave the robot at rest for a second first";
+        case ROBOT_NOT_UPRIGHT:
+            return "can't arm: not upright";
+    }
+    return "?";
+}
+
+static void report(const char *what, bool ok) {
+    if (ok) {
+        ESP_LOGI(TAG, "%s ready", what);
+    } else {
+        ESP_LOGE(TAG, "%s setup failed, the motors stay off", what);
+    }
+}
+
 void app_main(void) {
-    /* First thing in the application, so the driver inputs are held low while the rest starts. Nothing arms
-     * the motors yet. */
+    /* First thing in the application, so the driver inputs are held low while the rest starts. */
     bool motors_ok = motors_init();
-    ESP_LOGI(TAG, "Daruma firmware skeleton, built %s %s", __DATE__, __TIME__);
-    if (motors_ok) {
-        ESP_LOGI(TAG, "Motor driver ready, motors off");
-    } else {
-        ESP_LOGE(TAG, "Motor driver setup failed, motors stay off");
-    }
+    ESP_LOGI(TAG, "Daruma firmware, built %s %s", __DATE__, __TIME__);
+    report("Motor driver", motors_ok);
+    report("Encoders", encoders_init());
+    report("Battery reading", battery_init());
+    control_start();
+    vTaskDelay(pdMS_TO_TICKS(IMU_SETUP_MS));
+    report("IMU and control task", control_status().running);
 
-    if (encoders_init()) {
-        ESP_LOGI(TAG, "Encoders ready");
-    } else {
-        ESP_LOGE(TAG, "Encoder setup failed");
-    }
-
-    /* Exercise the control library once so the component is linked and checked by the build. */
-    pid_ctrl_t angle = {
-        .kp = 100.0f, .ki = 380.0f, .kd = 5.3f, .i_limit = 9.6f, .out_min = -9.6f, .out_max = 9.6f};
-    pid_ctrl_reset(&angle);
-    float volts = pid_ctrl_update(&angle, 0.01f, 0.0f, 1.0f / 416.0f);
-    ESP_LOGI(TAG, "PID self-check: 0.01 rad error -> %.4f V", (double)volts);
-
-    /* Same for the tilt filter: level accelerometer, still gyro, so the estimate stays at zero. */
-    comp_filter_t tilt;
-    comp_filter_init(&tilt, 0.55f, 1.0f / 416.0f, 0.0f);
-    float tilt_rad = comp_filter_update(&tilt, 0.0f, comp_filter_accel_angle(0.0f, 1.0f));
-    ESP_LOGI(TAG, "Tilt filter self-check: level -> %.4f rad", (double)tilt_rad);
-
+    uint32_t seen = 0;
+    bool offset_seen = false;
     while (true) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        const control_status_t s = control_status();
+        if (s.gyro_offset_known && !offset_seen) {
+            ESP_LOGI(TAG, "Gyro offset %.4f rad/s", (double)s.gyro_offset);
+            offset_seen = true;
+        }
+        if (s.events != seen) {
+            seen = s.events;
+            ESP_LOGI(TAG, "Motors %s (%s), battery %" PRIu32 " mV, wheels at most %" PRIu32 " counts apart",
+                     s.on ? "ON" : "off", s.on ? "armed" : reason_text(s.reason), s.battery_mv,
+                     s.wheels_apart);
+        }
+        vTaskDelay(pdMS_TO_TICKS(LOOK_MS));
     }
 }

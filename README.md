@@ -78,8 +78,9 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 - **Motor driver** ([`motors.c`](firmware/components/drivers/motors.c)): off at boot and until deliberately armed. A stop takes all four driver inputs low in the same instant. Late commands, and commands based on old sensor data, are refused; a watchdog stops the motors when commands stop arriving, and they cut out when the supply voltage dips. Tested on the host against fake pins, PWM and clock.
 - **Encoder driver** ([`encoders.c`](firmware/components/drivers/encoders.c)): quadrature counting on the ESP32-S3's pulse counter, tested against a fake counter.
 - **IMU driver** ([`imu.c`](firmware/components/drivers/imu.c)): 416 samples a second over SPI, each one waking the control task by interrupt. A missing sample, a loose wire or a gyro at its limit counts as a fault. Tested against a fake sensor.
+- **Control task** ([`control_task.c`](firmware/main/control_task.c), [`robot.c`](firmware/components/control/robot.c)): once per IMU sample it reads the sensors and the battery, runs the balance step and commands the motors. Holding the button for a second and letting go arms it. A fall, a missed sample, a low battery, a blocked wheel or two wheels that disagree turn the motors off until the next such press. On the host, this same C code balances the simulated robot.
 - **Next:**
-  - the battery reading, the control task, and serial telemetry with live gain changes;
+  - serial telemetry with live gain changes, and a test program for the first power-up;
   - then assembly and a step-by-step bring-up with the wheels off the ground.
 
 ## Roadmap

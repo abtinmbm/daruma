@@ -7,6 +7,7 @@ library can be checked against it with golden vectors (see tests/test_c_control.
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -79,6 +80,7 @@ class WheelCheck:
     def __init__(self, left: int, right: int) -> None:
         self.history = [left - right] * WHEEL_CHECK_WINDOW
         self.head = 0
+        self.largest = 0
         self.ok = True
 
     def step(self, left: int, right: int) -> bool:
@@ -86,8 +88,79 @@ class WheelCheck:
         moved = (left - right - self.history[self.head] + 2**31) % 2**32 - 2**31  # int32 wrap, like the C code
         self.history[self.head] = left - right
         self.head = (self.head + 1) % WHEEL_CHECK_WINDOW
+        self.largest = max(self.largest, abs(moved))
         self.ok = self.ok and abs(moved) <= WHEEL_CHECK_MAX_COUNTS
         return self.ok
+
+
+STALL_CHECK_VOLTS = 4.0  # these three match stall_check.h
+STALL_CHECK_PERIODS = 208
+STALL_CHECK_COUNTS = 20
+
+
+class StallCheck:
+    """Faults when a wheel stays still under a high voltage. Mirrors stall_check.c."""
+
+    def __init__(self) -> None:
+        self.start = (0, 0)
+        self.periods = 0
+
+    def step(self, volts: float, left: int, right: int) -> bool:
+        """False = motors off."""
+        if not abs(F32(volts)) >= STALL_CHECK_VOLTS:
+            self.periods = 0
+            return True
+        # int32 wrap, like the C code
+        moved = [abs((now - then + 2**31) % 2**32 - 2**31) for now, then in zip((left, right), self.start, strict=True)]
+        if self.periods == 0 or min(moved) >= STALL_CHECK_COUNTS:
+            self.start, self.periods = (left, right), 0
+        self.periods += 1
+        return self.periods < STALL_CHECK_PERIODS
+
+
+BATTERY_ARM_MV, BATTERY_RUN_MV, BATTERY_MIN_MV, BATTERY_MAX_MV = 10000, 9000, 7500, 13000  # match battery_check.h
+BATTERY_WINDOW = 832  # control periods
+
+
+class BatteryCheck:
+    """Whether the pack voltage allows arming or running. Mirrors battery_check.c."""
+
+    def __init__(self) -> None:
+        self.history = deque([0] * BATTERY_WINDOW, BATTERY_WINDOW)
+
+    def add(self, mv: int) -> None:
+        self.history.append(min(mv, 65535))
+
+    def above(self, mean_mv: int) -> bool:
+        """With BATTERY_ARM_MV: may arm. With BATTERY_RUN_MV: may go on."""
+        plausible = BATTERY_MIN_MV <= self.history[-1] <= BATTERY_MAX_MV
+        return plausible and sum(self.history) >= mean_mv * BATTERY_WINDOW
+
+
+GYRO_OFFSET_PERIODS = 416  # these three match gyro_offset.h
+GYRO_OFFSET_SPREAD_RAD_S = F32(0.0174533)
+GYRO_OFFSET_MAX_RAD_S = F32(0.0872665)
+
+
+class GyroOffset:
+    """The gyro's mean over a second in which it hardly changed; None until there was one. Mirrors gyro_offset.c."""
+
+    def __init__(self) -> None:
+        self.readings: list[np.float32] = []
+        self.offset: float | None = None
+
+    def add(self, rate: float) -> None:
+        self.readings.append(F32(rate))
+        if not max(self.readings) - min(self.readings) <= GYRO_OFFSET_SPREAD_RAD_S:
+            self.readings = []
+        elif len(self.readings) == GYRO_OFFSET_PERIODS:
+            total = F32(0.0)
+            for r in self.readings:
+                total = total + r
+            mean = total / F32(GYRO_OFFSET_PERIODS)
+            if abs(mean) <= GYRO_OFFSET_MAX_RAD_S:
+                self.offset = float(mean)
+            self.readings = []
 
 
 @dataclass

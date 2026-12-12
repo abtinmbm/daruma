@@ -6,6 +6,11 @@ typedef uint32_t TickType_t;
 typedef int BaseType_t;
 #define pdFALSE 0
 #define configTICK_RATE_HZ 1000
+#define configMAX_PRIORITIES 25
+typedef uint8_t StackType_t;
+typedef struct {
+    int unused;
+} StaticTask_t;
 #define pdTRUE 1
 #define portYIELD_FROM_ISR(woken) ((void)(woken))
 #define pdMS_TO_TICKS(ms) ((TickType_t)(ms))
