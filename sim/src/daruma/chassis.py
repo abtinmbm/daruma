@@ -29,7 +29,7 @@ from ezdxf import units
 VERSION = 2
 
 # ---- measured parts (mm) ----------------------------------------------------------------------
-SHEET_T = 3.175  # 1/8" acrylic (measured 3.18-3.21)
+SHEET_T = 3.175  # 1/8" acrylic (nominal; first pair measured 3.18-3.21, second 3.03-3.05)
 PLATE_W, PLATE_D = 124.0, 70.0  # across the axle (between the bracket faces) x front-to-back
 GAP = 35.0  # clear height between the plates
 BRACKET_BASE = (42.31, 40.34)  # along the axle x across

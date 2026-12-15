@@ -5,7 +5,7 @@
 
 **A two-wheeled robot that balances itself and gets back up when you push it.** Named after the Daruma doll: fall seven times, stand up eight.
 
-> **Status:** chassis designed and cut, robot not yet assembled. The parts have arrived and been measured, the chassis plates are laser cut, and a revised pair is ready for a re-cut. The simulation, the controller and the motor and encoder drivers are written and tested in CI. Nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
+> **Status:** chassis designed and cut, robot not yet assembled. The parts have arrived and been measured, and the second version of the chassis plates is laser cut. The simulation, the controller and the motor and encoder drivers are written and tested in CI. Nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
 
 <p align="center"><img src="docs/media/model_v2.png" width="600" alt="3D model of the robot: two acrylic decks on brass standoffs, battery pack on top, motors and wheels underneath"></p>
 <p align="center"><em>The design model, drawn from the measured parts. A render, not a photo: the robot is not assembled yet.</em></p>
@@ -65,7 +65,7 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 
 **Where it stands:**
 - **First cut:** both plates were laser cut. Every hole, slot and engraving matched the drawing, and the fit tests passed: the plates line up, the bracket holes line up and the switch snaps into its cutout. The screw-through test waits for the M3 hardware.
-- **Second version, drawn for a re-cut:**
+- **Second version, now cut:**
   - two crossed straps through a second pair of slots, so the battery holder can't move in any direction but still lifts out for charging;
   - a notch in the bottom plate for each motor's cable;
   - each driver turned so its terminals face its own motor;

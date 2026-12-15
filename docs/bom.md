@@ -7,7 +7,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 - **Arrived:** items 1–7 (ESP32 boards, both motor kits, NiMH cells and charger, battery holder, IMU, both drivers, regulator), item 8, the switch (bought on Amazon.ca instead of locally), item 12, the wire (December 7), and item 14, the first pair of plates (cut December 9; outline and holes match the CAD).
 - **Owned:** the capacitors are rated 50 V; the 5 A fuses (item 9), zip ties (13d) and one Velcro strap (13b).
 - **Bought (local), December 9–10:** 6 flag spade connectors (item 13a: no longer needed, the switch came with leads), a sticky-back hook-and-loop roll (13c, spare) and Wago 221-415 lever connectors (item 16, pack of 10).
-- **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Submitted (`plates_sheet_v2.dxf`); waiting for pick-up.
+- **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Cut from `plates_sheet_v2.dxf` and picked up December 15, at no charge.
 - **Ordered:** the fuse holder (item 9), December 12.
 - **Still to buy, one trip:** items 10, 11, 11a and 13 (plate posts, bracket screws, IMU screws, foam tape) and a second strap (13b).
 
@@ -46,11 +46,11 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 | 13c | Stick-on hook-and-loop tape, 19 mm, **bought** (December 9) | 1 roll | No longer needed under the battery holder (both of its faces are cells; the second strap replaces it). Spare | bought |
 | 13d | Small zip ties, ≤ 4.8 mm wide | 2 (+ spares) | Fuse holder to the top plate through its two 2.2 × 5.5 mm slots; also cable tidying. Owned | owned |
 | 14 | Laser-cut 1/8" acrylic plates, 124 × 70 mm, **cut** (December 9) | 2 | Cut from the `cad/` file at the university prototyping centre: CA$0.55 per 10 × 10 cm of 1/8" acrylic (price list checked Nov 24), so about 1–2 per plate | ~4 total |
-| 14b | Laser re-cut of both plates, version 2 | 2 | Same price basis as item 14. The top plate gains the battery's second strap slots and loses the back cable notch; the bottom plate gains a front cable notch. The first pair stays as a spare and a fallback (the new top plate fits the old bottom plate) | ~4 total |
+| 14b | Laser re-cut of both plates, version 2, **cut** (December 15) | 2 | No charge. The top plate gains the battery's second strap slots and loses the back cable notch; the bottom plate gains a front cable notch. The first pair stays as a spare and a fallback (the new top plate fits the old bottom plate) | 0 |
 | 15 | Countersink bit: **dropped** | 0 | Not needed: the bracket screws are pan heads with washers (item 11) | 0 |
 | 16 | Lever connectors (Wago 221-415, 5 ports, 24–12 AWG) | 2 (+ optional) | The "distribution point" in `docs/wiring.md`: one for + and one for −, + takes the switched supply, both drivers, the regulator and the top of the battery divider; − takes the pack return, both drivers, the regulator and the switch lamp (the divider's bottom end goes to the breadboard ground). Rated well above 5 A, no soldering, easy to rewire. Alternative: a soldered splice with heat-shrink (owned materials, cheaper, harder to change) | ~6 |
 
-**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 45 (switch 2.00, wire about 5, items 9–11a, 13–13c and 16 about 38) + plates about 8 (two cuts) = about CA$212 before tax, plus the Digi-Key shipping fee. Budget cap: CA$225 including shipping.
+**Total:** Amazon.ca 113.55 + Digi-Key 45.61 + local about 45 (switch 2.00, wire about 5, items 9–11a, 13–13c and 16 about 38) + plates about 4 (first cut; the re-cut was free) = about CA$208 before tax, plus the Digi-Key shipping fee. Budget cap: CA$225 including shipping.
 
 ## Optional / later
 
