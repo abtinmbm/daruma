@@ -28,6 +28,24 @@
 /* The gains and settings the simulation was tuned with. */
 extern const balance_config_t ROBOT_BALANCE_CONFIG;
 
+/* The gains that can be changed from the laptop. */
+typedef enum {
+    ROBOT_ANGLE_KP,
+    ROBOT_ANGLE_KI,
+    ROBOT_ANGLE_KD,
+    ROBOT_SPEED_KP,
+    ROBOT_SPEED_KI,
+    ROBOT_GAINS /* how many there are */
+} robot_gain_t;
+
+extern const char *const ROBOT_GAIN_NAMES[ROBOT_GAINS];
+
+typedef enum {
+    ROBOT_GAIN_SET,
+    ROBOT_GAIN_MOTORS_ON, /* refused: only while the motors are off */
+    ROBOT_GAIN_BAD        /* refused: not a number the controller can use */
+} robot_gain_answer_t;
+
 /* Why the motors are off: what stopped the last run, or refused the last try to arm. */
 typedef enum {
     ROBOT_NOT_ARMED_YET, /* also while running */
@@ -39,9 +57,10 @@ typedef enum {
     ROBOT_WHEELS_APART,
     ROBOT_BALANCE, /* fell over, or an impossible speed or number */
     ROBOT_STALL,
-    ROBOT_MOTORS,     /* refused by motors.c */
-    ROBOT_NO_OFFSET,  /* can't arm: hasn't been at rest for a second yet */
-    ROBOT_NOT_UPRIGHT /* can't arm */
+    ROBOT_MOTORS,      /* refused by motors.c */
+    ROBOT_NO_OFFSET,   /* can't arm: hasn't been at rest for a second yet */
+    ROBOT_NOT_UPRIGHT, /* can't arm */
+    ROBOT_LAPTOP       /* stopped from the laptop */
 } robot_reason_t;
 
 typedef struct {
@@ -52,6 +71,7 @@ typedef struct {
     int32_t left, right;
     uint32_t battery_mv; /* 0 if it couldn't be read */
     bool button;         /* pressed */
+    bool stop;           /* asked for from the laptop */
 } robot_input_t;
 
 typedef enum {
@@ -61,7 +81,7 @@ typedef enum {
 } robot_action_t;
 
 typedef struct {
-    const balance_config_t *config;
+    balance_config_t config;
     balance_t balance;
     wheel_check_t wheels;
     stall_check_t stall;
@@ -75,11 +95,16 @@ typedef struct {
     uint32_t events; /* goes up with every arming, stop and refusal */
 } robot_t;
 
-/* Off, with nothing measured yet. Call once at boot. config must stay valid. */
+/* Off, with nothing measured yet. Call once at boot. */
 void robot_init(robot_t *r, const balance_config_t *config);
 
 /* One control period. *volts is 0 unless the answer is ROBOT_DRIVE. */
 robot_action_t robot_step(robot_t *r, const robot_input_t *in, float *volts);
+
+/* Takes effect at the next arming. The one place that decides when a gain may change. */
+robot_gain_answer_t robot_set_gain(robot_t *r, robot_gain_t gain, float value);
+
+float robot_gain(const robot_t *r, robot_gain_t gain);
 
 /* The caller couldn't do what robot_step said. It must turn the motors off too. */
 void robot_stop(robot_t *r, robot_reason_t reason);

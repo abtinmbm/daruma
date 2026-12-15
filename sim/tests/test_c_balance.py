@@ -31,7 +31,8 @@ class CompFilter(ctypes.Structure):
 
 class Balance(ctypes.Structure):
     _fields_ = [("tilt", CompFilter), ("wheel", SpeedEst), ("speed", PidCtrl), ("angle", PidCtrl),
-                ("dt", ctypes.c_float), ("r_wheel", ctypes.c_float), ("ok", ctypes.c_bool)]  # fmt: skip
+                ("dt", ctypes.c_float), ("r_wheel", ctypes.c_float),
+                ("ground_speed", ctypes.c_float), ("lean_ref", ctypes.c_float), ("ok", ctypes.c_bool)]  # fmt: skip
 
 
 def config(**changes: float) -> Config:

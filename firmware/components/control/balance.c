@@ -6,7 +6,7 @@ static bool finite_not_negative(float v) {
     return isfinite(v) && v >= 0.0f;
 }
 
-static bool config_ok(const balance_config_t *c) {
+bool balance_config_ok(const balance_config_t *c) {
     /* A wrong-signed gain would drive the robot into the fall; without angle_kp it can't balance. */
     bool gains = finite_not_negative(c->angle_kp) && c->angle_kp > 0.0f && finite_not_negative(c->angle_ki) &&
                  finite_not_negative(c->angle_kd) && finite_not_negative(c->speed_kp) &&
@@ -22,7 +22,7 @@ static bool config_ok(const balance_config_t *c) {
 bool balance_init(balance_t *b, const balance_config_t *cfg, float accel_angle, int32_t counts) {
     b->ok = false;
     /* Written so that a NaN angle fails the comparison. */
-    if (!config_ok(cfg) || !(fabsf(accel_angle) <= BALANCE_MAX_TILT_RAD)) {
+    if (!balance_config_ok(cfg) || !(fabsf(accel_angle) <= BALANCE_MAX_TILT_RAD)) {
         return false;
     }
     comp_filter_init(&b->tilt, cfg->tau_s, cfg->dt, accel_angle);
@@ -43,6 +43,7 @@ bool balance_init(balance_t *b, const balance_config_t *cfg, float accel_angle, 
     pid_ctrl_reset(&b->angle);
     b->dt = cfg->dt;
     b->r_wheel = cfg->r_wheel;
+    b->ground_speed = b->lean_ref = 0.0f;
     b->ok = true;
     return true;
 }
@@ -64,11 +65,13 @@ bool balance_step(balance_t *b, float gyro_rate, float accel_angle, int32_t coun
     float tilt = comp_filter_update(&b->tilt, gyro_rate, accel_angle);
     /* Wheel speed is relative to the body, so add the body's own rotation to get ground speed. */
     float speed = (speed_est_update(&b->wheel, counts) + gyro_rate) * b->r_wheel;
+    b->ground_speed = speed;
     if (!(fabsf(tilt) <= BALANCE_MAX_TILT_RAD) || !(fabsf(speed) <= BALANCE_MAX_SPEED_M_S)) {
         return false;
     }
     /* Moving too fast forward: lean back. */
     float lean_ref = -pid_ctrl_update(&b->speed, speed - speed_ref, 0.0f, b->dt);
+    b->lean_ref = lean_ref;
     float out = pid_ctrl_update(&b->angle, tilt - lean_ref, gyro_rate, b->dt);
     if (!isfinite(out)) {
         return false;

@@ -29,7 +29,9 @@ PERIOD_US = 2404
 HOLD, BOUNCE = 416, 12  # periods; robot.h
 
 # robot_reason_t
-(NOT_YET, BUTTON, IMU, MISSED, ENCODERS, BATTERY, WHEELS_APART, BALANCE, STALL, MOTORS, NO_OFFSET, NOT_UPRIGHT) = range(12)
+(NOT_YET, BUTTON, IMU, MISSED, ENCODERS, BATTERY, WHEELS_APART, BALANCE, STALL, MOTORS, NO_OFFSET, NOT_UPRIGHT, LAPTOP) = (
+    range(13)
+)
 
 FULL = "wTebdt"  # a period that drives: wait, timing pin, encoders, battery, drive
 
@@ -44,7 +46,8 @@ class Input(ctypes.Structure):
 class Status(ctypes.Structure):
     _fields_ = [("running", ctypes.c_bool), ("on", ctypes.c_bool), ("reason", ctypes.c_int), ("events", ctypes.c_uint32),
                 ("battery_mv", ctypes.c_uint32), ("gyro_offset_known", ctypes.c_bool),
-                ("gyro_offset", ctypes.c_float), ("wheels_apart", ctypes.c_uint32)]  # fmt: skip
+                ("gyro_offset", ctypes.c_float), ("wheels_apart", ctypes.c_uint32),
+                ("gains", ctypes.c_float * 5), ("gain_answers", ctypes.c_uint32), ("gain_answer", ctypes.c_int)]  # fmt: skip
 
 
 class Task:
@@ -101,15 +104,17 @@ class Task:
 def lib(tmp_path_factory: pytest.TempPathFactory, c_compiler: str) -> ctypes.CDLL:
     out = tmp_path_factory.mktemp("task") / ("task.dll" if sys.platform == "win32" else "task.so")
     main = COMPONENTS.parent / "main"
-    sources = [main / "control_task.c", *(COMPONENTS / "control").glob("*.c"), COMPONENTS / "fusion" / "comp_filter.c",
-               STUBS / "fake_drivers.c"]  # fmt: skip
+    sources = [main / "control_task.c", main / "laptop.c", *(COMPONENTS / "control").glob("*.c"),
+               COMPONENTS / "fusion" / "comp_filter.c", STUBS / "fake_drivers.c", STUBS / "fake_link.c"]  # fmt: skip
     includes = [f"-I{p}" for p in (STUBS, main, *(COMPONENTS / c / "include" for c in ("control", "drivers", "fusion")))]
     subprocess.run([c_compiler, *CFLAGS, *includes, *map(str, sources), "-o", str(out), "-lm"], check=True)
     library = ctypes.CDLL(str(out))
     library.control_setup.restype = library.fake_armed.restype = ctypes.c_bool
     library.fake_reset.argtypes = [ctypes.c_bool]
     library.control_status.restype = Status
-    library.fake_calls.restype = ctypes.c_char_p
+    library.fake_calls.restype = library.fake_written.restype = ctypes.c_char_p
+    library.fake_type.argtypes = [ctypes.c_char_p]
+    library.control_request_gain.argtypes = [ctypes.c_int, ctypes.c_float]
     library.comp_filter_accel_angle.argtypes = [ctypes.c_float, ctypes.c_float]
     library.comp_filter_accel_angle.restype = ctypes.c_float
     return library

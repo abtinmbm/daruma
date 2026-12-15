@@ -1,13 +1,14 @@
-/* What control_task.c talks to: the four drivers and the pins, each answering what the test last set. Every call that
+/* What control_task.c and the bench program talk to: the four drivers and the pins, each answering what the test last set. Every call that
  * matters is logged by a letter: t/T timing pin low/high, w imu_wait, e encoders, b battery, o motors off, c clear,
  * a arm, d drive. Like the real one, the motor driver refuses to arm while latched, and to drive while not armed, with
  * a sample that isn't newer than the last one and the arming, or 9 ms after the last command. The time is the one of
- * the current sample. */
+ * the current sample, and reading the clock gives 400 us more. */
 #include <string.h>
 
 #include "battery.h"
 #include "driver/gpio.h"
 #include "encoders.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "imu.h"
@@ -26,6 +27,8 @@ typedef struct {
     uint32_t battery_mv;
     bool pressed;
 } input_t;
+
+#define WORK_US 400
 
 static input_t next;
 static char log_[32];
@@ -183,4 +186,17 @@ TaskHandle_t xTaskCreateStaticPinnedToCore(void (*code)(void *), const char *nam
 
 void vTaskDelete(TaskHandle_t task) {
     (void)task;
+}
+
+void vTaskDelay(TickType_t ticks) {
+    (void)ticks;
+}
+
+uint32_t uxTaskGetStackHighWaterMark(TaskHandle_t task) {
+    (void)task;
+    return 1234;
+}
+
+int64_t esp_timer_get_time(void) {
+    return next.time_us + WORK_US;
 }

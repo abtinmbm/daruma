@@ -40,14 +40,20 @@ typedef struct {
     pid_ctrl_t angle;
     float dt;
     float r_wheel;
+    float ground_speed; /* m/s and rad, from the last step, for telemetry */
+    float lean_ref;
     bool ok; /* false = faulted; only balance_init clears it */
 } balance_t;
+
+/* Whether balance_init would take these settings: all finite, with the right signs, and max_lean below the
+ * tilt limit. */
+bool balance_config_ok(const balance_config_t *cfg);
 
 /*
  * Starts from rest with every state cleared. Call on each arming. accel_angle: current tilt from
  * comp_filter_accel_angle. counts: current encoder reading (see speed_est_update).
- * Returns false, and stays faulted, if a setting isn't finite or has the wrong sign, max_lean reaches the
- * tilt limit, or the robot isn't within BALANCE_MAX_TILT_RAD of upright.
+ * Returns false, and stays faulted, if balance_config_ok says no or the robot isn't within
+ * BALANCE_MAX_TILT_RAD of upright.
  */
 bool balance_init(balance_t *b, const balance_config_t *cfg, float accel_angle, int32_t counts);
 
