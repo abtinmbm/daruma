@@ -11,6 +11,9 @@ firmware/build/
 firmware/sdkconfig
 firmware/sdkconfig.old
 firmware/managed_components/
+firmware/bringup/build/
+firmware/bringup/sdkconfig
+firmware/bringup/sdkconfig.old
 
 # CAD exports are regenerated from source
 cad/out/

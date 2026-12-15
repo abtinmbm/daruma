@@ -10,8 +10,8 @@ jobs:
     name: simulation, host C tests, lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Install
         run: uv sync --project sim
       - name: Lint
@@ -25,9 +25,15 @@ jobs:
     name: firmware build (ESP32-S3)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: v6.1.1
           target: esp32s3
           path: firmware
+      - name: Bench program
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.1.1
+          target: esp32s3
+          path: firmware/bringup

@@ -79,14 +79,14 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 - **Encoder driver** ([`encoders.c`](firmware/components/drivers/encoders.c)): quadrature counting on the ESP32-S3's pulse counter, tested against a fake counter.
 - **IMU driver** ([`imu.c`](firmware/components/drivers/imu.c)): 416 samples a second over SPI, each one waking the control task by interrupt. A missing sample, a loose wire or a gyro at its limit counts as a fault. Tested against a fake sensor.
 - **Control task** ([`control_task.c`](firmware/main/control_task.c), [`robot.c`](firmware/components/control/robot.c)): once per IMU sample it reads the sensors and the battery, runs the balance step and commands the motors. Holding the button for a second and letting go arms it. A fall, a missed sample, a low battery, a blocked wheel or two wheels that disagree turn the motors off until the next such press. On the host, this same C code balances the simulated robot.
-- **Next:**
-  - serial telemetry with live gain changes, and a test program for the first power-up;
-  - then assembly and a step-by-step bring-up with the wheels off the ground.
+- **Telemetry and tuning** ([`laptop.c`](firmware/main/laptop.c), [`telemetry.c`](firmware/components/control/telemetry.c)): the control task leaves a record of every period in a buffer without ever waiting, and a low-priority task on the other core sends 52 lines a second over USB. Gains can be changed from the laptop, only while the motors are off. `stop` works at any time, and nothing typed can arm the robot. A [script](sim/src/daruma/telemetry.py) turns a saved log into a CSV file.
+- **Bench program** ([`firmware/bringup/`](firmware/bringup/)): a separate firmware for the first power-up. It shows the sensors and runs the motors in short bursts that end by themselves, or at any key press.
+- **Next:** assembly, then a step-by-step bring-up with the wheels off the ground.
 
 ## Roadmap
 
 1. Simulation, control library and hardware bring-up
-2. First balance with the cascaded controller, system identification, live tuning over USB serial
+2. First balance with the cascaded controller, system identification, tuning over USB serial
 3. Measurements: loop timing, push recovery, balance quality
 4. LQR from the identified model, compared with the cascaded controller on the same tests
 5. A custom PCB to replace the wiring
