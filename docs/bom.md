@@ -2,13 +2,13 @@
 
 Prices are CAD before tax. Stock, price and delivery date were checked on the store pages on November 24, 2026 (Amazon.ca and Digi-Key prices re-checked November 29: unchanged), for delivery to Richmond Hill, ON. Rule for every line: in stock, delivered by December 12, and a part commonly used in two-wheeled balancing robots. Two online stores (Amazon.ca, Digi-Key) plus a local hardware or auto store.
 
-## Status (December 12, 2026)
+## Status (December 20, 2026)
 
 - **Arrived:** items 1–7 (ESP32 boards, both motor kits, NiMH cells and charger, battery holder, IMU, both drivers, regulator), item 8, the switch (bought on Amazon.ca instead of locally), item 12, the wire (December 7), and item 14, the first pair of plates (cut December 9; outline and holes match the CAD).
 - **Owned:** the capacitors are rated 50 V; the 5 A fuses (item 9), zip ties (13d) and one Velcro strap (13b).
 - **Bought (local), December 9–10:** 6 flag spade connectors (item 13a: no longer needed, the switch came with leads), a sticky-back hook-and-loop roll (13c, spare) and Wago 221-415 lever connectors (item 16, pack of 10).
 - **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Cut from `plates_sheet_v2.dxf` and picked up December 15, at no charge.
-- **Ordered:** the fuse holder (item 9), December 12.
+- **Arrived, fit not checked yet:** the fuse holder (item 9), ordered December 12.
 - **Still to buy, one trip:** items 10, 11, 11a and 13 (plate posts, bracket screws, IMU screws, foam tape) and a second strap (13b).
 
 ## Required
