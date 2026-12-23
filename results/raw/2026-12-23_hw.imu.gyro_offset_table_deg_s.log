@@ -1,0 +1,11 @@
+# Bench program, IMU on the table, wired to the ESP32 (3.3 V), motors and encoders disconnected. Excerpt of the serial text pasted by Abtin (IMU lines only).
+I (785) bench: IMU (identity 0x6C, settings read back) ready
+IMU: 429.1 Hz | forward +0.139 g, up +0.978 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.63 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.979 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.42 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.979 g, tilt -8.1 deg | gyro +0.98 deg/s, spread 0.56 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.979 g, tilt -8.1 deg | gyro +1.00 deg/s, spread 0.77 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.979 g, tilt -8.1 deg | gyro +0.98 deg/s, spread 0.56 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.978 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.35 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.978 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.42 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.978 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.35 | missed 0, old accel 0, failed waits 0
+IMU: 429.1 Hz | forward +0.139 g, up +0.978 g, tilt -8.1 deg | gyro +0.99 deg/s, spread 0.35 | missed 0, old accel 0, failed waits 0

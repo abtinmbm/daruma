@@ -12,10 +12,10 @@
 #define RIGHT_B 7
 
 /* The motors face opposite ways, so wired the same they count opposite ways when the robot rolls forward.
- * Expected, not tested yet: a wrong sign makes the speed loop push the robot away instead of holding it, so
- * roll the robot forward by hand at bring-up and check that both counts rise. */
-#define LEFT_SIGN 1
-#define RIGHT_SIGN (-1)
+ * Signs from turning each wheel by hand on the bench. A wrong sign makes the speed loop push the robot away
+ * instead of holding it, so still roll the built robot forward by hand and check that both counts rise. */
+#define LEFT_SIGN (-1)
+#define RIGHT_SIGN 1
 
 /* The hardware counter is 16-bit and restarts from 0 here; the PCNT driver adds up the restarts. About 7.6
  * wheel turns, so a 10-turn test at the bench goes through it. */

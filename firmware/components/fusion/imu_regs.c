@@ -32,8 +32,9 @@ bool imu_regs_decode(const uint8_t regs[IMU_REGS_LEN], imu_reading_t *out) {
             return false;
         }
     }
-    /* How the board is mounted: sensor -y forward, +z up, so tipping forward turns it about +x. Worked out
-     * from the drawings, not tested yet: tip the robot by hand at bring-up, before any motor runs. */
+    /* How the board is mounted: sensor -y forward, +z up, so tipping forward turns it about +x. Both
+     * signs checked by tipping the sensor by hand on the bench. The mounting itself isn't: tip the built
+     * robot by hand at bring-up, before any motor runs. */
     out->accel_fwd_g = (float)-count(regs + ACCEL, 1) * G_PER_COUNT;
     out->accel_up_g = (float)count(regs + ACCEL, 2) * G_PER_COUNT;
     out->gyro_rad_s = (float)count(regs + GYRO, 0) * RAD_S_PER_COUNT;

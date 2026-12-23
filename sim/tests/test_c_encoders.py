@@ -55,18 +55,19 @@ def test_counts_every_edge_of_each_wheel_separately(enc: Encoders) -> None:
     assert enc.init()
     assert enc.read() == (0, 0)
     enc.turn(LEFT, 1320)
-    assert enc.read() == (1320, 0)
+    assert enc.read() == (-1320, 0)
     enc.turn(LEFT, -1321)
-    assert enc.read() == (-1, 0)
+    assert enc.read() == (1, 0)
     enc.turn(RIGHT, 6)
-    assert enc.read() == (-1, -6)
+    assert enc.read() == (1, 6)
 
 
 def test_rolling_forward_counts_up_on_both_wheels(enc: Encoders) -> None:
-    """The motors face opposite ways, so the same motion gives them opposite A/B orders."""
+    """The motors face opposite ways, so the same motion gives them opposite A/B orders. Which is which was
+    measured by turning the real wheels: forward is A before B on the right, B before A on the left."""
     assert enc.init()
-    enc.turn(LEFT, 100)
-    enc.turn(RIGHT, -100)
+    enc.turn(LEFT, -100)
+    enc.turn(RIGHT, 100)
     assert enc.read() == (100, 100)
 
 
@@ -74,18 +75,18 @@ def test_rolling_forward_counts_up_on_both_wheels(enc: Encoders) -> None:
 def test_count_is_continuous_past_the_hardware_limit(enc: Encoders, direction: int) -> None:
     assert enc.init()
     for k in range(1, 72):
-        enc.turn(LEFT, direction * 1000)
-        enc.turn(RIGHT, -direction * 1000)
+        enc.turn(LEFT, -direction * 1000)
+        enc.turn(RIGHT, direction * 1000)
         assert enc.read() == (direction * 1000 * k, direction * 1000 * k)
 
 
 def test_rocking_at_the_hardware_limit_loses_nothing(enc: Encoders) -> None:
     assert enc.init()
-    enc.turn(LEFT, 9999)
+    enc.turn(LEFT, -9999)
     for _ in range(50):
-        enc.turn(LEFT, 2)
-        assert enc.read() == (10001, 0)
         enc.turn(LEFT, -2)
+        assert enc.read() == (10001, 0)
+        enc.turn(LEFT, 2)
         assert enc.read() == (9999, 0)
 
 
@@ -104,6 +105,6 @@ def test_any_failed_setup_step_refuses_reads(enc: Encoders) -> None:
 
 def test_second_init_keeps_the_counts(enc: Encoders) -> None:
     assert enc.init()
-    enc.turn(LEFT, 10)
+    enc.turn(LEFT, -10)
     assert enc.init()
     assert enc.read() == (10, 0)

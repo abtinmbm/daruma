@@ -1,0 +1,12 @@
+# Bench program, IMU held in the hand: level, wire edge (9-hole row, the robot's front) down, level, wire edge up, level. Excerpt of the serial text pasted by Abtin (IMU lines only, one every half second, some left out).
+IMU: 429.1 Hz | forward -0.074 g, up +1.001 g, tilt +4.3 deg | gyro +0.98 deg/s, spread 6.93 | missed 0, old accel 0, failed waits 2
+IMU: 429.1 Hz | forward -0.253 g, up +0.965 g, tilt +14.7 deg | gyro +18.61 deg/s, spread 187.81 | missed 0, old accel 0, failed waits 2
+IMU: 429.1 Hz | forward -0.582 g, up +0.802 g, tilt +36.0 deg | gyro +51.76 deg/s, spread 82.67 | missed 0, old accel 0, failed waits 2
+IMU: 429.1 Hz | forward -0.871 g, up +0.481 g, tilt +61.1 deg | gyro +41.04 deg/s, spread 64.40 | missed 0, old accel 0, failed waits 2
+IMU: 429.1 Hz | forward -0.993 g, up +0.079 g, tilt +85.5 deg | gyro +0.78 deg/s, spread 19.95 | missed 0, old accel 0, failed waits 2
+IMU: 429.1 Hz | forward -0.744 g, up +0.630 g, tilt +49.7 deg | gyro -71.01 deg/s, spread 113.96 | missed 0, old accel 0, failed waits 2
+IMU: 429.0 Hz | forward +0.028 g, up +1.029 g, tilt -1.5 deg | gyro +8.39 deg/s, spread 26.60 | missed 0, old accel 0, failed waits 2
+IMU: 429.0 Hz | forward +0.770 g, up +0.642 g, tilt -50.2 deg | gyro -61.12 deg/s, spread 100.73 | missed 0, old accel 0, failed waits 2
+IMU: 429.0 Hz | forward +0.996 g, up +0.109 g, tilt -83.8 deg | gyro +0.60 deg/s, spread 85.33 | missed 0, old accel 0, failed waits 2
+IMU: 429.0 Hz | forward +0.511 g, up +0.851 g, tilt -31.0 deg | gyro +63.21 deg/s, spread 107.52 | missed 0, old accel 0, failed waits 2
+IMU: 429.0 Hz | forward -0.070 g, up +1.003 g, tilt +4.0 deg | gyro -1.68 deg/s, spread 40.25 | missed 0, old accel 0, failed waits 2

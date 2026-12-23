@@ -1,0 +1,498 @@
+--- esp-idf-monitor 1.11.0 on \\.\COM3 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+        ���� Partition TaESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+--- 0x403c8700: _stext at ??:?
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f8
+--- 0x403c88f8: call_start_cpu0 at C:/esp/v6.1.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+I (24) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (25) boot: compile time Dec 14 2026 22:26:09
+I (25) boot: chip revision: v0.2
+I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+I (29) boot.esp32s3: SPI Mode       : DIO
+I (32) boot.esp32s3: SPI Flash Size : 16MB
+I (36) boot: Partition Table:
+I (39) boot: ## Label            Usage          Type ST Offset   Length
+I (45) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (52) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (58) boot:  2 factory          factory app      00 00 00010000 00100000
+I (65) esp_image: segment 0: paddr=00010020 vaddr=3c030020 size=0f5cch ( 62924) map
+I (84) esp_image: segment 1: paddr=0001f5f4 vaddr=3fc94300 size=00a24h (  2596) load
+I (85) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=201d4h (131540) map
+I (111) esp_image: segment 3: paddr=000401fc vaddr=3fc94d24 size=02aa4h ( 10916) load
+I (114) esp_image: segment 4: paddr=00042ca8 vaddr=40374000 size=102b8h ( 66232) load
+I (130) esp_image: segment 5: paddr=00052f68 vaddr=50000000 size=00024h (    36) load
+I (137) boot: Loaded app from partition at offset 0x10000
+I (144) cpu_start: Multicore app
+I (152) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (153) cpu_start: Pro cpu start user code
+I (153) cpu_start: cpu freq: 160000000 Hz
+I (154) app_init: Application information:
+I (158) app_init: Project name:     daruma_bringup
+I (163) app_init: App version:      994f0bc-dirty
+I (167) app_init: Compile time:     Dec 21 2026 21:00:47
+I (172) app_init: ELF file SHA256:  13ed2492b...
+I (177) app_init: ESP-IDF:          v6.1.1
+I (180) efuse_init: Min chip rev:     v0.0
+I (184) efuse_init: Max chip rev:     v0.99
+I (188) efuse_init: Chip rev:         v0.2
+I (192) heap_init: Initializing. RAM available for dynamic allocation:
+I (198) heap_init: At 3FC99C50 len 0004FAC0 (318 KiB): RAM
+I (203) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (209) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (214) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (220) spi_flash: detected chip: boya
+I (223) spi_flash: flash io: dio
+I (226) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (232) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (239) main_task: Started on CPU0
+I (270) main_task: Calling app_main()
+I (270) bench: Daruma bench program, built Dec 14 2026 22:25:58
+I (271) bench: Motor driver ready
+I (272) bench: Serial link ready
+I (273) bench: Encoders ready
+I (283) bench: Battery reading ready
+E (785) bench: IMU (identity 0x6C, settings read back) setup FAILED
+BENCH PROGRAM, not the robot's own firmware. WHEELS OFF THE GROUND.
+sensors              show or stop showing the sensors
+outputs SIDE unplugged
+                     left or right: full voltage one way, 0, the other way, 0, 8 s each.
+                     Pull BOTH white motor plugs first: the program can't tell if they are in
+burst SIDE VOLTS MS  left, right or both; up to 6 V (minus: backwards), 50 to 1000 ms
+series               both, forward and back, 2 to 6 V, 5 s
+                     also: hold the button for a second and let go
+Any key or the button stops the motors.
+sensors
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2156 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2145 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2167 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2112 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2156 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2145 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2156 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2156 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2145 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2112 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2123 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +0 (+0.00 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +69 (+0.05 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +191 (+0.14 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +190 (+0.14 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +190 (+0.14 turns), right +0 (+0.00 turns) | battery 2145 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +191 (+0.14 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +192 (+0.15 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +287 (+0.22 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +395 (+0.30 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +398 (+0.30 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +527 (+0.40 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +630 (+0.48 turns), right +0 (+0.00 turns) | battery 2112 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +741 (+0.56 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +952 (+0.72 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1063 (+0.81 turns), right +0 (+0.00 turns) | battery 2156 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1258 (+0.95 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1332 (+1.01 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2112 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2079 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2079 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1342 (+1.02 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1394 (+1.06 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1650 (+1.25 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1681 (+1.27 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1975 (+1.50 turns), right +0 (+0.00 turns) | battery 2024 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2144 (+1.62 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2298 (+1.74 turns), right +0 (+0.00 turns) | battery 2079 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2599 (+1.97 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2625 (+1.99 turns), right +0 (+0.00 turns) | battery 1969 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2644 (+2.00 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2963 (+2.24 turns), right +0 (+0.00 turns) | battery 2079 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3206 (+2.43 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3520 (+2.67 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3853 (+2.92 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3942 (+2.99 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +4337 (+3.29 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +4760 (+3.61 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5072 (+3.84 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5246 (+3.97 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5326 (+4.03 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5720 (+4.33 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6132 (+4.65 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6564 (+4.97 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6564 (+4.97 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6866 (+5.20 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7194 (+5.45 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7544 (+5.72 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7908 (+5.99 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7915 (+6.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +8376 (+6.35 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +8805 (+6.67 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9119 (+6.91 turns), right +0 (+0.00 turns) | battery 2200 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9233 (+6.99 turns), right +0 (+0.00 turns) | battery 1925 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9233 (+6.99 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9690 (+7.34 turns), right +0 (+0.00 turns) | battery 2079 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10145 (+7.69 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10484 (+7.94 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10582 (+8.02 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10582 (+8.02 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10582 (+8.02 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10966 (+8.31 turns), right +0 (+0.00 turns) | battery 2068 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11354 (+8.60 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11681 (+8.85 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11859 (+8.98 turns), right +0 (+0.00 turns) | battery 2134 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11894 (+9.01 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11894 (+9.01 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12362 (+9.37 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12756 (+9.66 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13077 (+9.91 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13130 (+9.95 turns), right +0 (+0.00 turns) | battery 1969 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1859 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+
+IMU: setup FAILED (wir
+
+[second paste from the same run: 10 turns back]
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1969 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1925 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1925 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1925 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 1947 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13200 (+10.00 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +13143 (+9.96 turns), right +0 (+0.00 turns) | battery 2090 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12854 (+9.74 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12649 (+9.58 turns), right +0 (+0.00 turns) | battery 1804 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12365 (+9.37 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +12086 (+9.16 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11896 (+9.01 turns), right +0 (+0.00 turns) | battery 1969 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11894 (+9.01 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11544 (+8.75 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +11164 (+8.46 turns), right +0 (+0.00 turns) | battery 2101 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10840 (+8.21 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10602 (+8.03 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10597 (+8.03 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10330 (+7.83 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +10050 (+7.61 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9532 (+7.22 turns), right +0 (+0.00 turns) | battery 1947 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +9072 (+6.87 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +8513 (+6.45 turns), right +0 (+0.00 turns) | battery 1804 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +8002 (+6.06 turns), right +0 (+0.00 turns) | battery 2013 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7533 (+5.71 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +7014 (+5.31 turns), right +0 (+0.00 turns) | battery 1859 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6497 (+4.92 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +6064 (+4.59 turns), right +0 (+0.00 turns) | battery 2046 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5536 (+4.19 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +5169 (+3.92 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +4482 (+3.40 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3880 (+2.94 turns), right +0 (+0.00 turns) | battery 2035 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +3216 (+2.44 turns), right +0 (+0.00 turns) | battery 2057 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +2549 (+1.93 turns), right +0 (+0.00 turns) | battery 1815 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1904 (+1.44 turns), right +0 (+0.00 turns) | battery 1903 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +1184 (+0.90 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +621 (+0.47 turns), right +0 (+0.00 turns) | battery 1914 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +184 (+0.14 turns), right +0 (+0.00 turns) | battery 1991 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +35 (+0.03 turns), right +0 (+0.00 turns) | battery 1881 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 2002 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1925 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1837 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1892 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1936 mV | button up
+IMU: setup FAILED (wiring, power, or wrong identity)
+     left +36 (+0.03 turns), right +0 (+0.00 turns) | battery 1980 mV | button up
