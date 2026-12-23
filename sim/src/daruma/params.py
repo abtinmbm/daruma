@@ -19,9 +19,9 @@ class RobotParams:
 
     g: float = 9.81
     # Body: everything except the wheels, lumped at its centre of mass (COM).
-    m_body: float = 0.777  # kg
-    l_com: float = 0.0418  # m, axle to body COM
-    j_body: float = 0.00128  # kg m^2, about the body COM
+    m_body: float = 0.823  # kg
+    l_com: float = 0.0432  # m, axle to body COM
+    j_body: float = 0.00137  # kg m^2, about the body COM
     # Both wheels together.
     m_wheels: float = 0.066  # kg
     r_wheel: float = 0.033495  # m
@@ -42,7 +42,7 @@ class RobotParams:
     angle_noise_rad: float = math.radians(0.2)  # std of the tilt in "ideal" sensing mode only
     rate_noise_rad_s: float = math.radians(0.5)  # std of the gyro rate
     # IMU (LSM6DSOX) as mounted on the body; used by the "imu" sensing mode (see imu.py).
-    imu_height: float = 0.0842  # m, axle to IMU along the body axis
+    imu_height: float = 0.0855  # m, axle to IMU along the body axis
     imu_mount_offset_rad: float = 0.0  # IMU axes tilted forward relative to the body (also stands in for a COM offset)
     accel_noise_g: float = 0.03  # std per sample, in g
     gyro_bias_rad_s: float = math.radians(0.5)  # residual bias after the startup calibration
@@ -54,8 +54,8 @@ class RobotParams:
         default_factory=lambda: {
             "g": "CONSTANT",
             "loop_hz": "CONFIG: IMU output data rate",
-            "m_body": "ESTIMATE: parts weighed (hw.mass.*), plus estimated plates (0.06) and screws/wire/fuse holder (0.04)",
-            "l_com": "ESTIMATE: two-plate layout, battery on top; from part masses and heights",
+            "m_body": "ESTIMATE: parts weighed (hw.mass.*; plates less 1.4 g paper each), plus guessed screws and wire",
+            "l_com": "ESTIMATE: two-plate layout; from part masses and CAD heights, motor COM height guessed",
             "j_body": "ESTIMATE: two-plate layout, each part a uniform box, summed about the COM",
             "m_wheels": "MEASURED: 2 x hw.mass.wheel_g",
             "r_wheel": "MEASURED: hw.wheel.outer_diameter_mm (66.99) / 2, wheel unloaded",
@@ -65,7 +65,7 @@ class RobotParams:
             "motor_kt": "ESTIMATE: listed max torque 5 kg cm / listed stall current 2.3 A, assuming both are at stall",
             "motor_r": "ESTIMATE: 12 V / 2.3 A listed stall current",
             "motor_deadband_v": "ESTIMATE: guess, to be measured with a slow PWM ramp",
-            "encoder_counts_per_rev": "ESTIMATE: 11 PPR x 4 (quadrature) x 30 gear ratio",
+            "encoder_counts_per_rev": "MEASURED: hw.encoder.*_ten_turns_counts / 10, both motors; = 11 PPR x 4 x 30",
             "driver_current_limit_a": "ESTIMATE: Adafruit DRV8871, 30 kOhm R_lim 'for a ~2A current limit'",
             "v_battery": "ESTIMATE: 8 x 1.2 V nominal",
             "angle_noise_rad": "ESTIMATE: pessimistic fused-angle noise",
