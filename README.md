@@ -7,7 +7,7 @@
 
 > **Status:** chassis designed and cut, robot not yet assembled. The parts have arrived and been measured, and the second version of the chassis plates is laser cut. The simulation, the controller and the motor and encoder drivers are written and tested in CI. Nothing has been measured on the assembled robot yet, so this page makes no performance claims. Every number that appears here later will come from [`results/results.csv`](results/) with its raw data.
 
-<p align="center"><img src="docs/media/model_v2.png" width="600" alt="3D model of the robot: two acrylic decks on brass standoffs, battery pack on top, motors and wheels underneath"></p>
+<p align="center"><img src="docs/media/model_v2.png" width="600" alt="3D model of the robot: two acrylic decks on black standoffs, battery pack on top, motors and wheels underneath"></p>
 <p align="center"><em>The design model, drawn from the measured parts. A render, not a photo: the robot is not assembled yet.</em></p>
 
 ## How it works
@@ -46,7 +46,7 @@ The C tests need `gcc` on the PATH. The firmware builds with ESP-IDF v6.1 (`idf.
 | Motors | Two JGB37-520 12 V gearmotors with Hall encoders, 30:1 |
 | Drivers | Two Adafruit DRV8871, one per motor |
 | Power | 8 × AA NiMH through a fuse and a switch; a Recom R-78E 5 V regulator for the logic |
-| Chassis | Two laser-cut 1/8" acrylic plates on four M3 hex standoffs |
+| Chassis | Two laser-cut 1/8" acrylic plates on four M3 standoffs |
 
 The full list with prices and sources is in [`docs/bom.md`](docs/bom.md), and every pin and wire in [`docs/wiring.md`](docs/wiring.md).
 
