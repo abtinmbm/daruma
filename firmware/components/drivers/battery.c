@@ -8,7 +8,7 @@
 #define CHANNEL ADC_CHANNEL_0
 #define ATTEN ADC_ATTEN_DB_6
 
-/* Pack volts per volt at the pin: (100 + 10) / 10 kOhm. ESTIMATE, the resistors are 5 % parts: replace it at
+/* Pack volts per volt at the pin: (100 + 10) / 10 kOhm. ESTIMATE from the printed values: replace it at
  * bring-up with the ratio measured with the multimeter. */
 #define DIVIDER 11.0f
 

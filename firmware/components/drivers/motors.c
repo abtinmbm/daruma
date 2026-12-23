@@ -33,9 +33,9 @@ static const int PINS[] = {LEFT_IN1, LEFT_IN2, RIGHT_IN1, RIGHT_IN2};
 #define PIN_MASK (BIT(LEFT_IN1) | BIT(LEFT_IN2) | BIT(RIGHT_IN1) | BIT(RIGHT_IN2))
 
 /* The motors face opposite ways, so wired the same they need opposite voltages to roll the robot forward.
- * Expected, not tested yet: check one motor at a time at bring-up, wheels raised. */
-#define LEFT_SIGN 1.0f
-#define RIGHT_SIGN (-1.0f)
+ * Signs from the voltage each motor makes when turned by hand; still check one at a time at bring-up. */
+#define LEFT_SIGN (-1.0f)
+#define RIGHT_SIGN 1.0f
 
 /* Motors off 10 ms after the last motors_drive (the control period is 2.4 ms): a command this late is
  * refused, and the watchdog looks every WATCHDOG_TICK_US. */

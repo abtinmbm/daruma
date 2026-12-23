@@ -84,8 +84,8 @@ static void say_step(const bench_status_t *s) {
     }
     if (s->program.kind == BENCH_OUTPUTS) {
         const float volts = s->program.left ? left : right;
-        /* The right motor is turned round in motors.c, so forward is - there. */
-        const bool plus = s->program.left ? volts > 0.0f : volts < 0.0f;
+        /* The left motor is turned round in motors.c, so forward is - there. */
+        const bool plus = s->program.left ? volts < 0.0f : volts > 0.0f;
         say("%s driver, red probe on OUT1, black on OUT2: should read %s for %" PRIu32 " s",
             s->program.left ? "Left" : "Right", volts == 0.0f ? "0 V" : (plus ? "+ pack" : "- pack"),
             ms / 1000u);

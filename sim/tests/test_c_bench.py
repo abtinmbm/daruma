@@ -134,7 +134,7 @@ def test_a_burst_then_a_brake_then_off(bench: Bench, command: str, volts: tuple[
     assert text.count("same sign") == sum(v != 0 for v in volts)
 
 
-@pytest.mark.parametrize(("side", "sign"), [("left", 1), ("right", -1)])
+@pytest.mark.parametrize(("side", "sign"), [("left", -1), ("right", 1)])
 def test_outputs_goes_both_ways_at_full_voltage(bench: Bench, side: str, sign: int) -> None:
     def at(v: float) -> tuple[float, float]:
         return (v, 0) if side == "left" else (0, v)

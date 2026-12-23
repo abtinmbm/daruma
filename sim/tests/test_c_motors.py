@@ -19,7 +19,7 @@ PERIOD_US = 2404  # control period, 416 Hz
 H = 2048
 OFF = (0, 0, 0, 0)
 BRAKE = (H, H, H, H)
-FULL_FORWARD = (H, 0, 0, H)  # the right motor is reversed
+FULL_FORWARD = (0, H, H, 0)  # the left motor is reversed
 ACTION = ctypes.CFUNCTYPE(None)
 
 Pins = tuple[int, int, int, int]
@@ -124,11 +124,22 @@ def test_starts_off_and_drives_only_after_arming(motors: Motors) -> None:
     m.wait(PERIOD_US)
     assert m.states() == [OFF]  # armed, but asleep until the first command
     m.run(5.0)
-    assert m.pins() == (H, H // 2, H // 2, H)
+    assert m.pins() == (H // 2, H, H, H // 2)
     m.run(-12.0)
-    assert m.pins() == (0, H, H, 0)
+    assert m.pins() == (H, 0, 0, H)
     m.run(0.0)
     assert m.pins() == BRAKE
+
+
+def test_each_wheel_gets_its_own_voltage(motors: Motors) -> None:
+    m = motors
+    assert m.arm()
+    for left, right, pins in ((5.0, 0.0, (H // 2, H, H, H)), (0.0, 5.0, (H, H, H, H // 2))):
+        for _ in range(3):
+            m.wait(PERIOD_US)
+            assert m.lib.motors_drive(left, right, 10.0, m.now - 300)
+        m.wait(100)
+        assert m.pins() == pins
 
 
 def test_first_command_never_shows_an_old_duty(motors: Motors) -> None:
