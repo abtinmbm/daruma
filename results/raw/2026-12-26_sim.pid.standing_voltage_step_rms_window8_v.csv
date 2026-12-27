@@ -1,0 +1,4 @@
+# simulate(theta0_deg=0, duration_s=6, seed=4); stats over t >= 2 s
+# candidate: {"angle_kp": 100.0, "angle_ki": 380.0, "angle_kd": 5.3, "speed_kp": 0.41, "speed_ki": 0.13, "max_lean": 0.25, "tau_s": 0.55}
+voltage_step_rms_v,voltage_rms_v
+0.15298451887804812,0.39899906694441184

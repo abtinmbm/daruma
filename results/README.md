@@ -17,4 +17,4 @@ uv run --project sim python -m daruma.results add --metric <hw|sim>.<area>.<name
 | `commit` | the code version that produced it (`+dirty` if uncommitted changes existed) |
 | `note` | corrections refer to the earlier row here; rows are never edited or deleted |
 
-The first rows are simulation results (`sim.*`) for the tuned cascade PID; `figures/sim_pid_response.png` shows its simulated response. The only hardware rows (`hw.*`) so far are part sizes and masses; nothing has been measured on the assembled robot.
+The `sim.*` rows of 2026-12-26 are for the current model and gains; `figures/sim_pid_response.png` shows that simulated response. The `sim.*` rows of November 2026 are for an earlier model (80 mm wheels, no rotor inertia) and other gains, so they don't describe the robot being built. The hardware rows (`hw.*`) so far are part sizes, masses and bench tests of the encoders and the IMU; nothing has been measured on the assembled robot.
