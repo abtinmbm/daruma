@@ -27,6 +27,9 @@
 <p align="center"><img src="docs/media/build_top_plate.jpg" width="480" alt="The top plate from above: empty battery holder under two crossed straps, red rocker switch, fuse holder and two brass posts for the IMU"></p>
 <p align="center"><em>The top plate, not finished: empty battery holder under its two straps, switch, fuse holder and the brass posts for the IMU.</em></p>
 
+<p align="center"><img src="docs/media/build_top_plate_underside.jpg" width="480" alt="The top plate from below: back of the switch, two orange five-way lever connectors, the two crossed straps, and a red and a black wire from the switch to the connectors"></p>
+<p align="center"><em>The same plate from below. The two orange lever connectors share out battery plus and minus; so far only the switch is wired to them. The motor drivers and the 5 V converter come next.</em></p>
+
 ## How it works
 
 The design: an ESP32-S3 reads a 6-axis IMU (inertial measurement unit) over SPI about 400 times a second, fuses the accelerometer and gyro into a tilt angle, and drives two encoder gearmotors to keep the wheels under the centre of mass. A cascaded controller does the balancing: an outer loop turns a wheel-speed error into a lean angle, and an inner loop turns the lean error into motor voltage. A linear-quadratic regulator (LQR) designed from an identified model of the real robot will be compared against it on identical tests.
