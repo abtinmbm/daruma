@@ -2,6 +2,8 @@
 
 **DRAFT.** To be confirmed against the board in hand during bring-up. This file is the single source of truth for pins; firmware must match it.
 
+**Regulator (December 26, 2026):** the R-78E described below broke during assembly. A small fixed 5 V buck converter board will take its place between the same points (+ block, − block, 5 V lead, breadboard GND rail). Its own pins, position and wires are added here once it has arrived and been measured; the R-78E's pin order doesn't apply to it.
+
 ## ESP32-S3-DevKitC-1 pin map
 
 | GPIO | Signal | Connected to | Notes |
