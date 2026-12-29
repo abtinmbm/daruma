@@ -21,7 +21,6 @@
 | Encoders | Work on the robot. On the bench: 13,200 and 13,226 counts for 10 turns by hand, against 13,200 expected |
 | IMU | Works on the robot. On the bench: 429 samples a second (416 nominal), none missed, tilt directions correct |
 | Motors | Both run in both directions, wheels off the ground. First run together, 3 V for half a second: 734 and 668 encoder counts |
-| Battery voltage under load | **Open problem:** when the motors switched from −3 V to +4 V, one reading dropped to 6.765 V and the program stopped them (limit 7.5 V). Looking for the cause |
 | Stop tests, balancing | Not started |
 
 <p align="center"><img src="docs/media/robot_back.jpg" width="560" alt="The robot from behind: fuse holder, battery pack and IMU on the top deck, breadboard and wiring between the decks, both motors underneath"></p>
@@ -133,7 +132,7 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 - **Control task** ([`control_task.c`](firmware/main/control_task.c), [`robot.c`](firmware/components/control/robot.c)): once per IMU sample it reads the sensors and the battery, runs the balance step and commands the motors. Holding the button for a second and letting go arms it. A fall, a missed sample, a low battery, a blocked wheel, two wheels that disagree or wheels that race for a second turn the motors off until the next such press. On the host, this same C code balances the simulated robot.
 - **Telemetry and tuning** ([`laptop.c`](firmware/main/laptop.c), [`telemetry.c`](firmware/components/control/telemetry.c)): the control task leaves a record of every period in a buffer without ever waiting, and a low-priority task on the other core sends 52 lines a second over USB. Gains can be changed from the laptop, only while the motors are off. `stop` works at any time, and nothing typed can arm the robot. A [script](sim/src/daruma/telemetry.py) turns a saved log into a CSV file.
 - **Bench program** ([`firmware/bringup/`](firmware/bringup/)): a separate firmware for the first power-up. It shows the sensors and runs the motors in short bursts that end by themselves, or at any key press. The first motor tests used it.
-- **Next:** the battery dip, then the firmware's stop tests on the robot, then the first balance attempt, held by hand.
+- **Next:** more motor tests with the wheels off the ground, then the firmware's stop tests on the robot, then the first balance attempt, held by hand.
 
 ## Roadmap
 
