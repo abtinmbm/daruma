@@ -1,0 +1,43 @@
+Bench program built Dec 28 2026 18:02:57. Output copied from the serial monitor, wheels off the ground, on battery.
+
+burst left 2 300
+Left +2.0 V, right +0.0 V, 300 ms
+Motors off: done
+Left: +265 counts, same sign as the voltage
+Battery 10945 mV now, 10252 mV at the lowest; wheels at most 18 counts apart
+burst left -2 300
+Left -2.0 V, right +0.0 V, 300 ms
+Motors off: done
+Left: -265 counts, same sign as the voltage
+Battery 10934 mV now, 10527 mV at the lowest; wheels at most 18 counts apart
+burst right 2 300
+Left +0.0 V, right +2.0 V, 300 ms
+Motors off: done
+Right: +220 counts, same sign as the voltage
+Battery 10956 mV now, 10527 mV at the lowest; wheels at most 15 counts apart
+burst right -2 300
+Left +0.0 V, right -2.0 V, 300 ms
+Motors off: done
+Right: -235 counts, same sign as the voltage
+Battery 10945 mV now, 10186 mV at the lowest; wheels at most 16 counts apart
+burst both 3 500
+Left +3.0 V, right +3.0 V, 500 ms
+Motors off: done
+Left: +734 counts, same sign as the voltage
+Right: +668 counts, same sign as the voltage
+Battery 10956 mV now, 9306 mV at the lowest; wheels at most 4 counts apart
+burst both -3 500
+Left -3.0 V, right -3.0 V, 500 ms
+Motors off: done
+Left: -727 counts, same sign as the voltage
+Right: -698 counts, same sign as the voltage
+Battery 10945 mV now, 9416 mV at the lowest; wheels at most 5 counts apart
+series
+Left +2.0 V, right +2.0 V, 300 ms
+Left -2.0 V, right -2.0 V, 300 ms
+Left +3.0 V, right +3.0 V, 300 ms
+Left -3.0 V, right -3.0 V, 300 ms
+Left +4.0 V, right +4.0 V, 300 ms
+Motors off: STOPPED: battery low or can't be read (a start needs 10.0 V for 2 s)
+Left +556 counts, right +492 counts
+Battery 10857 mV now, 6765 mV at the lowest; wheels at most 4 counts apart

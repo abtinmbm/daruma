@@ -5,30 +5,42 @@
 
 **A two-wheeled robot that balances itself and gets back up when you push it.** Named after the Daruma doll: fall seven times, stand up eight.
 
-> **Status (December 26, 2026):** being assembled; it hasn't balanced yet. The bottom deck is built and wired, the top deck is partly wired. The controller balances the simulated robot, and the encoders and the IMU work on the bench. The motors haven't been powered yet. Every result on this page comes from [`results/results.csv`](results/) with its raw data, and simulated results are labelled as simulated.
+> **Status (December 28, 2026):** assembled and powered up; it hasn't balanced yet. Both motors have run in short tests with the wheels off the ground. The controller balances the simulated robot, but its firmware hasn't run on the real one. Every result on this page comes from [`results/results.csv`](results/) with its evidence, and simulated results are labelled as simulated.
 
-<p align="center"><img src="docs/media/build_bottom_deck.jpg" width="600" alt="The bottom deck from above: ESP32-S3 on a breadboard between two motor drivers, a wheel at each end, wires not tied down yet"></p>
-<p align="center"><em>The bottom deck, December 26: ESP32-S3 on the breadboard, a motor driver at each end, motors underneath. The wires aren't in their final places yet.</em></p>
+<p align="center"><img src="docs/media/robot_front.jpg" width="560" alt="The assembled robot held in one hand: two clear acrylic decks on black posts, battery pack strapped on top, two silver gearmotors and large wheels with blue rims underneath"></p>
+<p align="center"><em>The assembled robot on December 28, held by hand because it can't balance yet. The background was removed.</em></p>
 
 ## Progress
 
 | Part | State |
 | --- | --- |
 | Simulation and controller | Done: balances in simulation, results below |
-| Firmware | Written and tested on a PC; the control loop hasn't run on the robot |
-| Chassis plates | Done: second version cut, weighed and measured |
-| Bottom deck | Built and wired: motors, wheels, both drivers, breadboard, ESP32 |
-| Encoders | Tested on the bench: 13,200 and 13,226 counts for 10 turns by hand, against 13,200 expected |
-| IMU | Tested on the bench: 429 samples a second (416 nominal), none missed, tilt directions correct |
-| Top deck | In progress: switch, fuse holder, power connectors, battery holder and IMU posts are on |
-| 5 V regulator | Waiting for parts: a pin of the first one broke off during assembly, so a small buck converter board replaces it |
-| First power-up, motors, balancing | Not started |
+| Firmware | Written and tested on a PC; only the separate bench program has run on the robot so far |
+| Chassis and wiring | Done: both decks built, wired and closed; the complete robot weighs 867.5 g |
+| Power | Battery, fuse, switch and 5 V converter work: 4.99 V with no load, and the ESP32 runs from the battery |
+| Encoders | Work on the robot. On the bench: 13,200 and 13,226 counts for 10 turns by hand, against 13,200 expected |
+| IMU | Works on the robot. On the bench: 429 samples a second (416 nominal), none missed, tilt directions correct |
+| Motors | Both run in both directions, wheels off the ground. First run together, 3 V for half a second: 734 and 668 encoder counts |
+| Battery voltage under load | **Open problem:** when the motors switched from −3 V to +4 V, one reading dropped to 6.765 V and the program stopped them (limit 7.5 V). Looking for the cause |
+| Stop tests, balancing | Not started |
 
-<p align="center"><img src="docs/media/build_top_plate.jpg" width="480" alt="The top plate from above: empty battery holder under two crossed straps, red rocker switch, fuse holder and two brass posts for the IMU"></p>
-<p align="center"><em>The top plate, not finished: empty battery holder under its two straps, switch, fuse holder and the brass posts for the IMU.</em></p>
+<p align="center"><img src="docs/media/robot_back.jpg" width="560" alt="The robot from behind: fuse holder, battery pack and IMU on the top deck, breadboard and wiring between the decks, both motors underneath"></p>
+<p align="center"><em>From behind: fuse, battery and IMU on top, breadboard and wiring between the decks, one motor for each wheel. The background was blurred.</em></p>
+
+<p align="center"><img src="docs/media/robot_top.jpg" width="560" alt="The robot from above: red power switch, fuse holder, eight AA cells under two crossed straps, and the IMU board on brass posts"></p>
+<p align="center"><em>From above: power switch and fuse, eight AA cells under two crossed straps, and the IMU on its brass posts.</em></p>
+
+### The first motor test failed
+
+The right wheel turned and the left one didn't. The motor, its driver and every breadboard connection passed a continuity check, but both control inputs of the left driver stayed at 0 V. The cause was the solder on two of the ESP32's header pins: it had stuck to the pins but not to the board, so no signal got out. The continuity checks had started at that same solder and couldn't see it. Measuring from the ESP32 module itself showed the gap, and reheating the two joints fixed it.
+
+### During the build
+
+<p align="center"><img src="docs/media/build_bottom_deck.jpg" width="560" alt="The bottom deck from above: ESP32-S3 on a breadboard between two motor drivers, a wheel at each end, wires not tied down yet"></p>
+<p align="center"><em>The bottom deck on December 26: ESP32-S3 on the breadboard, a motor driver at each end, motors underneath.</em></p>
 
 <p align="center"><img src="docs/media/build_top_plate_underside.jpg" width="480" alt="The top plate from below: back of the switch, two orange five-way lever connectors, the two crossed straps, and a red and a black wire from the switch to the connectors"></p>
-<p align="center"><em>The same plate from below. The two orange lever connectors share out battery plus and minus; so far only the switch is wired to them. The motor drivers and the 5 V converter come next.</em></p>
+<p align="center"><em>The top plate from below, before the drivers and the 5 V converter were connected. The two orange lever connectors share out battery plus and minus.</em></p>
 
 ## How it works
 
@@ -115,13 +127,13 @@ The same dimensions feed a 3D model of the whole robot, used to check clearances
 
 - **Simulation** (`sim/`): a physics model built from the measured wheels and weighed parts, with a simulated IMU (noise and bias) and the closed loop at the real control rate. The cascaded controller is tuned there and checked across a range of motor and mass values.
 - **Control code in C** (`firmware/components/control`, `fusion`): the complementary filter, the PID, the wheel-speed estimator and the full balance step. Each is compiled on the host in CI and checked against the Python reference on the same inputs.
-- **Motor driver** ([`motors.c`](firmware/components/drivers/motors.c)): off at boot and until deliberately armed. A stop takes all four driver inputs low in the same instant. Late commands, and commands based on old sensor data, are refused; a watchdog stops the motors when commands stop arriving, and they cut out when the supply voltage dips. Tested on the host against fake pins, PWM and clock.
+- **Motor driver** ([`motors.c`](firmware/components/drivers/motors.c)): off at boot and until deliberately armed. A stop takes all four driver inputs low in the same instant. Late commands, and commands based on old sensor data, are refused; a watchdog stops the motors when commands stop arriving, and they cut out when the supply voltage dips. Tested on the host against fake pins, PWM and clock, and with both real motors in short bursts.
 - **Encoder driver** ([`encoders.c`](firmware/components/drivers/encoders.c)): quadrature counting on the ESP32-S3's pulse counter, tested against a fake counter and with both real encoders.
 - **IMU driver** ([`imu.c`](firmware/components/drivers/imu.c)): 416 samples a second over SPI, each one waking the control task by interrupt. A missing sample, a loose wire or a gyro at its limit counts as a fault. Tested against a fake sensor and with the real one on the bench.
-- **Control task** ([`control_task.c`](firmware/main/control_task.c), [`robot.c`](firmware/components/control/robot.c)): once per IMU sample it reads the sensors and the battery, runs the balance step and commands the motors. Holding the button for a second and letting go arms it. A fall, a missed sample, a low battery, a blocked wheel or two wheels that disagree turn the motors off until the next such press. On the host, this same C code balances the simulated robot.
+- **Control task** ([`control_task.c`](firmware/main/control_task.c), [`robot.c`](firmware/components/control/robot.c)): once per IMU sample it reads the sensors and the battery, runs the balance step and commands the motors. Holding the button for a second and letting go arms it. A fall, a missed sample, a low battery, a blocked wheel, two wheels that disagree or wheels that race for a second turn the motors off until the next such press. On the host, this same C code balances the simulated robot.
 - **Telemetry and tuning** ([`laptop.c`](firmware/main/laptop.c), [`telemetry.c`](firmware/components/control/telemetry.c)): the control task leaves a record of every period in a buffer without ever waiting, and a low-priority task on the other core sends 52 lines a second over USB. Gains can be changed from the laptop, only while the motors are off. `stop` works at any time, and nothing typed can arm the robot. A [script](sim/src/daruma/telemetry.py) turns a saved log into a CSV file.
-- **Bench program** ([`firmware/bringup/`](firmware/bringup/)): a separate firmware for the first power-up. It shows the sensors and runs the motors in short bursts that end by themselves, or at any key press.
-- **Next:** the new regulator, closing the two decks, then a step-by-step bring-up with the wheels off the ground.
+- **Bench program** ([`firmware/bringup/`](firmware/bringup/)): a separate firmware for the first power-up. It shows the sensors and runs the motors in short bursts that end by themselves, or at any key press. The first motor tests used it.
+- **Next:** the battery dip, then the firmware's stop tests on the robot, then the first balance attempt, held by hand.
 
 ## Roadmap
 

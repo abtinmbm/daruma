@@ -1,0 +1,37 @@
+Longest time the simulated robot stays above a speed, normal gains, 8 s per run. Output of the script below, 2026-12-28.
+243 runs 224 stayed up
+max speed 0.984 ('kt-20', 0, 0.44)
+>0.3 s 0.851 ('Jr5e-3', 0, 0.32)
+>0.4 0.762 ('Jr5e-3', 0, 0.32)
+>0.5 0.654 ('Jr5e-3', 0, 0.32)
+>0.6 0.55 ('kt-20', 0, 0.44)
+|V|>=9 0.656 ('Jr5e-3', 0, 0.32)
+
+--- script ---
+import sys, math
+sys.path[:0]=["C:/daruma/sim/src"]
+from dataclasses import replace
+import numpy as np
+from daruma.params import RobotParams
+from daruma.controllers import CascadeGains
+from daruma.simulate import simulate
+def longest(m):
+    b=c=0
+    for x in m:
+        c=c+1 if x else 0; b=max(b,c)
+    return b/416
+B=RobotParams()
+var={"base":B,"Jr1e-3":replace(B,j_rotor=1e-3),"Jr5e-3":replace(B,j_rotor=5e-3),"8V":replace(B,v_battery=8.),"11.2V":replace(B,v_battery=11.2),
+ "kt-20":replace(B,motor_kt=B.motor_kt*.8,motor_ke=B.motor_ke*.8),"kt+20":replace(B,motor_kt=B.motor_kt*1.2,motor_ke=B.motor_ke*1.2),
+ "lvl+2":replace(B,imu_mount_offset_rad=math.radians(2)),"lvl-2":replace(B,imu_mount_offset_rad=math.radians(-2))}
+rows=[]
+for n,p in var.items():
+  for th,pu in [(10,0),(-10,0),(8,0),(0,.3),(0,-.3),(0,.32),(0,.4),(0,.44),(10,.3)]:
+    for seed in range(3):
+      r=simulate(p,CascadeGains(),th,8.,seed=seed,push_impulse_ns=pu)
+      v=np.abs(r.state[:,1])
+      rows.append((r.fell,n,th,pu,v.max(),*[longest(v>x) for x in (.3,.4,.5,.6)],longest(np.abs(r.voltage)>=9.0)))
+ok=[r for r in rows if not r[0]]
+print(len(rows),"runs",len(ok),"stayed up")
+for i,l in ((4,"max speed"),(5,">0.3 s"),(6,">0.4"),(7,">0.5"),(8,">0.6"),(9,"|V|>=9")):
+    b=max(ok,key=lambda r:r[i]); print(l,round(b[i],3),b[1:4])

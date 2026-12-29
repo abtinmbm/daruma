@@ -10,7 +10,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 - **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Cut from `plates_sheet_v2.dxf` and picked up December 15, at no charge.
 - **Arrived, fits:** the fuse holder (item 9), measured 12.48 × 31.51 × 34.48 mm.
 - **Bought December 21:** foam tape (item 13) and a second strap (13b). **Arrived December 22, trial fit passed:** items 10, 11 and 11a (plate posts, bracket screws, IMU standoffs).
-- **Broken, replacement ordered:** the regulator (item 7). Its GND pin snapped off during assembly on December 26. A pack of 8 small fixed 5 V buck converter boards replaces it ([Amazon.ca](https://www.amazon.ca/dp/B0HMKCB9KJ), listed 5 to 30 V in, 17.5 × 12.2 mm); not arrived or tested yet. Item 7 and the regulator details in `docs/wiring.md` still describe the first one.
+- **Broken and replaced:** the regulator (item 7). Its GND pin snapped off during assembly on December 26. A pack of 8 small fixed 5 V buck converter boards replaces it ([Amazon.ca](https://www.amazon.ca/dp/B0HMKCB9KJ), listed 5 to 30 V in, 17.5 × 12.2 mm); one is on the robot and gives 4.99 V with no load (`hw.power.buck_board_output_no_load_v`), not measured under load yet. Item 7 and the regulator details in `docs/wiring.md` still describe the first one.
 
 ## Required
 
