@@ -136,6 +136,7 @@ static robot_action_t arm(robot_t *r, const robot_input_t *in, float accel_angle
     }
     wheel_check_init(&r->wheels, in->left, in->right);
     stall_check_init(&r->stall);
+    runaway_check_init(&r->runaway);
     r->on = true;
     return ROBOT_ARM;
 }
@@ -181,6 +182,9 @@ robot_action_t robot_step(robot_t *r, const robot_input_t *in, float *volts) {
     }
     if (!stall_check_step(&r->stall, out, in->left, in->right)) {
         return off(r, ROBOT_STALL);
+    }
+    if (!runaway_check_step(&r->runaway, r->balance.ground_speed)) {
+        return off(r, ROBOT_RUNAWAY);
     }
     *volts = out;
     return ROBOT_DRIVE;

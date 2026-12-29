@@ -6,6 +6,7 @@ import ctypes
 import math
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -17,11 +18,13 @@ from daruma.controllers import (
     BATTERY_RUN_MV,
     BATTERY_WINDOW,
     GYRO_OFFSET_PERIODS,
+    RUNAWAY_CHECK_PERIODS,
     STALL_CHECK_COUNTS,
     STALL_CHECK_PERIODS,
     BatteryCheck,
     CascadeGains,
     GyroOffset,
+    RunawayCheck,
     StallCheck,
 )
 from daruma.params import RobotParams
@@ -46,10 +49,14 @@ class Offset(ctypes.Structure):
 
 @pytest.fixture(scope="module")
 def lib(build_c_lib) -> ctypes.CDLL:
-    library = build_c_lib("daruma_checks", [f"control/{n}.c" for n in ("battery_check", "stall_check", "gyro_offset")])
+    library = build_c_lib(
+        "daruma_checks", [f"control/{n}.c" for n in ("battery_check", "stall_check", "runaway_check", "gyro_offset")]
+    )
     library.battery_check_may_arm.restype = library.battery_check_may_run.restype = ctypes.c_bool
     library.stall_check_step.argtypes = [ctypes.POINTER(Stall), ctypes.c_float, ctypes.c_int32, ctypes.c_int32]
     library.stall_check_step.restype = ctypes.c_bool
+    library.runaway_check_step.argtypes = [ctypes.POINTER(ctypes.c_uint32), ctypes.c_float]
+    library.runaway_check_step.restype = ctypes.c_bool
     library.gyro_offset_add.argtypes = [ctypes.POINTER(Offset), ctypes.c_float]
     library.gyro_offset_add.restype = None
     return library
@@ -168,6 +175,40 @@ def test_normal_balancing_does_not_look_like_a_stall(lib: ctypes.CDLL, theta0: f
     assert not r.fell
     c = CStall(lib)
     assert all(c.step(v, n, n) for v, n in zip(r.voltage, (encoder_counts(s, P) for s in r.state), strict=True))
+
+
+# --- runaway ---
+
+
+def test_runaway_matches_python(lib: ctypes.CDLL) -> None:
+    rng = np.random.default_rng(8)
+    trips = 0
+    for _ in range(60):
+        c, py, slow = ctypes.c_uint32(), RunawayCheck(), rng.uniform(0, 0.005)
+        lib.runaway_check_init(ctypes.byref(c))
+        for _ in range(800):
+            speed = 0.5 if rng.random() < slow else float(rng.choice([-0.51, 0.51, math.nan]))
+            want = py.step(speed)
+            assert lib.runaway_check_step(ctypes.byref(c), speed) == want
+            if not want:
+                trips += 1
+                break
+    assert 5 < trips < 55  # both outcomes are compared
+
+
+@pytest.mark.parametrize("speed", [0.51, -0.9, math.nan])
+def test_too_fast_for_a_whole_second_stops(lib: ctypes.CDLL, speed: float) -> None:
+    c = ctypes.c_uint32()
+    results = [lib.runaway_check_step(ctypes.byref(c), speed) for _ in range(RUNAWAY_CHECK_PERIODS)]
+    assert all(results[:-1]) and not results[-1]
+
+
+@pytest.mark.parametrize(("j_rotor", "push"), [(5e-3, 0.32), (2.5e-3, 0.44), (2.5e-3, -0.4)])
+def test_recovering_from_the_hardest_push_is_no_runaway(lib: ctypes.CDLL, j_rotor: float, push: float) -> None:
+    r = simulate(replace(P, j_rotor=j_rotor), CascadeGains(), 0.0, 6.0, push_impulse_ns=push)
+    assert not r.fell
+    c = ctypes.c_uint32()
+    assert all(lib.runaway_check_step(ctypes.byref(c), v) for v in r.state[:, 1])
 
 
 # --- gyro offset ---

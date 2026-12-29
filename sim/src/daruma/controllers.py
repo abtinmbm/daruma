@@ -118,6 +118,22 @@ class StallCheck:
         return self.periods < STALL_CHECK_PERIODS
 
 
+RUNAWAY_CHECK_SPEED_M_S = F32(0.5)  # both match runaway_check.h
+RUNAWAY_CHECK_PERIODS = 416
+
+
+class RunawayCheck:
+    """Faults when the robot stays fast for a second, as with its wheels off the ground. Mirrors runaway_check.c."""
+
+    def __init__(self) -> None:
+        self.periods = 0
+
+    def step(self, speed: float) -> bool:
+        """False = motors off."""
+        self.periods = 0 if abs(F32(speed)) <= RUNAWAY_CHECK_SPEED_M_S else self.periods + 1
+        return self.periods < RUNAWAY_CHECK_PERIODS
+
+
 BATTERY_ARM_MV, BATTERY_RUN_MV, BATTERY_MIN_MV, BATTERY_MAX_MV = 10000, 9000, 7500, 13000  # match battery_check.h
 BATTERY_WINDOW = 832  # control periods
 

@@ -76,6 +76,8 @@ static const char *reason_text(robot_reason_t reason) {
             return "can't arm: not upright";
         case ROBOT_LAPTOP:
             return "stopped from the laptop";
+        case ROBOT_RUNAWAY:
+            return "wheels too fast for a second: off the ground?";
     }
     return "?";
 }

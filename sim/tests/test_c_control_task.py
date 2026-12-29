@@ -18,7 +18,7 @@ from test_c_balance import Config
 from daruma.controllers import SPEED_WINDOW, BalanceController, CascadeGains
 from daruma.fusion import DEFAULT_TAU_S
 from daruma.imu import read_imu
-from daruma.model import State, derivative
+from daruma.model import State, derivative, effective_voltage, motor_torque
 from daruma.params import RobotParams
 from daruma.simulate import SUBSTEPS, apply_push, encoder_counts, rk4_step, simulate
 
@@ -29,9 +29,8 @@ PERIOD_US = 2404
 HOLD, BOUNCE = 416, 12  # periods; robot.h
 
 # robot_reason_t
-(NOT_YET, BUTTON, IMU, MISSED, ENCODERS, BATTERY, WHEELS_APART, BALANCE, STALL, MOTORS, NO_OFFSET, NOT_UPRIGHT, LAPTOP) = (
-    range(13)
-)
+(NOT_YET, BUTTON, IMU, MISSED, ENCODERS, BATTERY, WHEELS_APART, BALANCE, STALL, MOTORS, NO_OFFSET, NOT_UPRIGHT, LAPTOP,
+ RUNAWAY) = range(14)  # fmt: skip
 
 FULL = "wTebdt"  # a period that drives: wait, timing pin, encoders, battery, drive
 
@@ -333,6 +332,41 @@ def test_a_wheel_held_still_stops_it(task: Task, wheel: str) -> None:
     task.press_and_release(**lean)
     assert task.status.on
     assert all(task.period(**lean) is not None for _ in range(150))  # the next run gets its own half second
+
+
+def in_the_air(task: Task, tilts_deg: list[float], seconds: float) -> list[float]:
+    """Held in the hands at each tilt in turn, with the wheels free. Returns the last voltage at each tilt."""
+    speed = angle = volts = 0.0
+    last = []
+    for tilt in map(math.radians, tilts_deg):
+        for _ in range(round(seconds / P.dt)):
+            n = math.floor(angle / (2 * math.pi) * P.encoder_counts_per_rev)
+            volts = task.period(accel_fwd_g=-math.sin(tilt), accel_up_g=math.cos(tilt), left=n, right=n) or 0.0
+            torque = motor_torque(effective_voltage(volts, P), speed * P.r_wheel, 0.0, P)
+            speed += torque / (P.j_rotor + P.j_wheels) * P.dt
+            angle += speed * P.dt
+        last.append(volts)
+    return last
+
+
+@pytest.mark.parametrize("tilt", [1.0, -1.0, 5.0])
+def test_wheels_racing_off_the_ground_are_stopped(task: Task, tilt: float) -> None:
+    """The controller alone never slows them down again, even upright."""
+    task.arm()
+    in_the_air(task, [tilt, 0.0], 3.0)
+    assert not task.status.on and task.status.reason == RUNAWAY
+
+
+def test_the_gains_for_the_first_test_in_the_air_follow_the_tilt(task: Task) -> None:
+    """Bring-up test H1: with these the wheels turn the way the robot leans, and stop when it is upright."""
+    for gain, value in ((0, 30.0), (1, 0.0), (3, 0.0), (4, 0.0)):  # angle_kp, angle_ki, speed_kp, speed_ki
+        task.lib.control_request_gain(gain, value)
+        task.period()
+    task.arm()
+    forward, upright, backward, again = in_the_air(task, [5.0, 0.0, -5.0, 0.0], 4.0)
+    assert task.status.on
+    assert 1.5 < forward < 4 and -4 < backward < -1.5
+    assert abs(upright) < 0.1 and abs(again) < 0.1
 
 
 def test_a_press_stops_it_and_letting_go_does_not_arm_it(task: Task) -> None:

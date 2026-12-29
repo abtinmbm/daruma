@@ -17,6 +17,7 @@
 #include "battery_check.h"
 #include "gyro_offset.h"
 #include "imu_regs.h"
+#include "runaway_check.h"
 #include "stall_check.h"
 #include "wheel_check.h"
 
@@ -60,7 +61,8 @@ typedef enum {
     ROBOT_MOTORS,      /* refused by motors.c */
     ROBOT_NO_OFFSET,   /* can't arm: hasn't been at rest for a second yet */
     ROBOT_NOT_UPRIGHT, /* can't arm */
-    ROBOT_LAPTOP       /* stopped from the laptop */
+    ROBOT_LAPTOP,      /* stopped from the laptop */
+    ROBOT_RUNAWAY      /* wheels fast for too long: off the ground? */
 } robot_reason_t;
 
 typedef struct {
@@ -85,6 +87,7 @@ typedef struct {
     balance_t balance;
     wheel_check_t wheels;
     stall_check_t stall;
+    runaway_check_t runaway;
     battery_check_t battery;
     gyro_offset_t gyro;
     uint32_t pressed_for; /* periods */
