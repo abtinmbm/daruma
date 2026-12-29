@@ -3,7 +3,7 @@
 [![ci](https://github.com/abtinmbm/daruma/actions/workflows/ci.yml/badge.svg)](https://github.com/abtinmbm/daruma/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**A two-wheeled robot that balances itself and gets back up when you push it.** Named after the Daruma doll: fall seven times, stand up eight.
+**A two-wheeled robot being built to balance itself and recover from a push.** Named after the Daruma doll: fall seven times, stand up eight.
 
 > **Status (December 28, 2026):** assembled and powered up; it hasn't balanced yet. Both motors have run in short tests with the wheels off the ground. The controller balances the simulated robot, but its firmware hasn't run on the real one. Every result on this page comes from [`results/results.csv`](results/) with its evidence, and simulated results are labelled as simulated.
 
@@ -57,7 +57,7 @@ These are from the **simulation**, not the robot. The wheel size, the wheel mass
 | Largest push it recovers from, as an impulse at the centre of mass | 0.44 N·s (0.32 N·s with the highest rotor inertia expected) |
 | 0.3 N·s push, time until it stays within 1° again | 1.76 s |
 | Standing still, average (RMS) tilt | 0.20° |
-| Falls in 25 test cases with wrong masses, motor constants, battery voltage or IMU angle | 0 |
+| Falls in 25 test cases with wrong masses, motor constants, battery voltage or IMU angle (the gains were tuned on these same cases) | 0 |
 | The same 25 cases at the IMU's real sample rate, 3% faster than the firmware assumes | 0 falls |
 
 <p align="center"><img src="results/figures/sim_pid_response.png" width="640" alt="Simulated tilt, position and motor voltage over four seconds: a 10 degree start on the left, a 0.3 newton-second push on the right"></p>
