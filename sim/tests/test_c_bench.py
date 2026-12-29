@@ -164,6 +164,28 @@ def test_holding_the_button_starts_the_series_on_letting_go(bench: Bench) -> Non
     assert driven == [v for v, _ in series_steps()]
 
 
+@pytest.mark.parametrize("command", ["sensors", "help", "burst left 2 50"])
+def test_the_button_starts_nothing_once_a_command_was_typed(bench: Bench, command: str) -> None:
+    """Trying the button while the sensors are shown must not start the motors."""
+    bench.type(command)
+    bench.periods(400)
+    for _ in range(2):
+        assert not bench.on
+        bench.periods(2 * HOLD, pressed=True)
+        assert bench.periods(600) == [None] * 600
+    if command == "sensors":
+        bench.type(command)  # the tests share one screen: stop showing them
+        bench.periods(8)
+
+
+def test_nonsense_on_the_line_leaves_the_button_working(bench: Bench) -> None:
+    bench.type("~?")
+    bench.periods(20)
+    bench.periods(HOLD, pressed=True)
+    bench.periods(BOUNCE)
+    assert bench.on
+
+
 def test_a_button_stuck_down_starts_nothing(lib: ctypes.CDLL) -> None:
     lib.fake_reset(True)
     bench = Bench(lib)
@@ -266,6 +288,16 @@ def test_a_burst_stops_when_the_other_wheel_moves(bench: Bench, driven: str, oth
     assert bench.period(**{driven: 500, other: -21}) is None
     bench.periods(8)
     assert "the OTHER wheel moved" in bench.written()
+
+
+@pytest.mark.parametrize("command", ["burst both 2 1000", "series"])
+@pytest.mark.parametrize("wheel", ["left", "right"])
+def test_a_wheel_running_away_from_the_other_stops_it(bench: Bench, command: str, wheel: str) -> None:
+    start(bench, command)
+    assert bench.period(**{wheel: 80}) is not None
+    assert bench.period(**{wheel: 81}) is None
+    bench.periods(8)
+    assert "much faster than the other" in bench.written()
 
 
 def test_the_motor_driver_has_the_last_word(bench: Bench) -> None:

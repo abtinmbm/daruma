@@ -133,6 +133,9 @@ static bench_end_t what_stops_it(bench_t *b, const bench_input_t *in) {
         ((!b->program.left && moved(b->left_moved)) || (!b->program.right && moved(b->right_moved)))) {
         return BENCH_OTHER_WHEEL;
     }
+    if (b->program.left && b->program.right && b->wheels.largest > BENCH_APART_COUNTS) {
+        return BENCH_APART;
+    }
     return BENCH_NOTHING_YET;
 }
 
@@ -141,7 +144,7 @@ bench_action_t bench_step(bench_t *b, const bench_input_t *in, float *left, floa
     battery_check_add(&b->battery, in->battery_mv);
     const bool held = released_after_hold(b, in->button);
     if (!b->on) {
-        if (held) {
+        if (held && !in->laptop) {
             const bench_program_t series = {.kind = BENCH_SERIES, .left = true, .right = true};
             return start(b, &series, in);
         }

@@ -44,7 +44,8 @@ void screen_help(void) {
     say("                     Pull BOTH white motor plugs first: the program can't tell if they are in");
     say("burst SIDE VOLTS MS  left, right or both; up to 6 V (minus: backwards), 50 to 1000 ms");
     say("series               both, forward and back, 2 to 6 V, 5 s");
-    say("                     also: hold the button for a second and let go");
+    say("                     without a laptop: hold the button for a second and let go. Once a command");
+    say("                     has been typed the button only stops, until the next restart");
     say("Any key or the button stops the motors.");
 }
 
@@ -69,6 +70,8 @@ static const char *end_text(bench_end_t end) {
         case BENCH_MOTORS:
             return "STOPPED: the motor driver refused, or a command came too late (see failed waits in "
                    "sensors)";
+        case BENCH_APART:
+            return "STOPPED: one wheel much faster than the other. Loose input wire?";
         case BENCH_STUCK:
             return "not started: the button is down, so it couldn't stop the motors";
     }
@@ -148,7 +151,11 @@ static void say_sensors(const bench_status_t *s) {
 
 static void obey(const char *line) {
     bench_program_t program;
-    switch (bench_parse(line, &program)) {
+    const bench_typed_t what = bench_parse(line, &program);
+    if (what != BENCH_TYPED_NONSENSE) { /* a disturbance on the wire doesn't count */
+        bench_laptop_used();
+    }
+    switch (what) {
         case BENCH_TYPED_PROGRAM:
             bench_request(&program);
             waiting = ANSWER_PERIODS;

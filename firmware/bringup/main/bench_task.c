@@ -23,8 +23,8 @@ static uint32_t periods, imu_failures, imu_count;
 static bool imu_ready;
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
-static bench_status_t status; /* these four guarded by lock */
-static bool stop_asked, start_asked;
+static bench_status_t status; /* these five guarded by lock */
+static bool stop_asked, start_asked, laptop_used;
 static bench_program_t program_asked;
 
 bench_status_t bench_status(void) {
@@ -44,6 +44,12 @@ void bench_request(const bench_program_t *program) {
     taskENTER_CRITICAL(&lock);
     start_asked = true;
     program_asked = *program;
+    taskEXIT_CRITICAL(&lock);
+}
+
+void bench_laptop_used(void) {
+    taskENTER_CRITICAL(&lock);
+    laptop_used = true;
     taskEXIT_CRITICAL(&lock);
 }
 
@@ -77,6 +83,9 @@ static void publish(const bench_input_t *in) {
 
 void bench_setup(void) {
     bench_init(&bench);
+    taskENTER_CRITICAL(&lock);
+    laptop_used = false;
+    taskEXIT_CRITICAL(&lock);
     imu_now = (bench_imu_t){0};
     gpio_set_direction(PIN_BUTTON, GPIO_MODE_INPUT);
     gpio_set_pull_mode(PIN_BUTTON, GPIO_PULLUP_ONLY);
@@ -101,6 +110,7 @@ void bench_period(void) {
     bench_program_t program;
     taskENTER_CRITICAL(&lock);
     in.stop = stop_asked;
+    in.laptop = laptop_used;
     in.start = start_asked ? &program : NULL;
     program = program_asked;
     stop_asked = start_asked = false;

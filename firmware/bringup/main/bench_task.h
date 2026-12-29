@@ -40,6 +40,9 @@ bench_status_t bench_status(void);
 void bench_request_stop(void);
 void bench_request(const bench_program_t *program);
 
+/* A command was typed: from now on, until the next restart, the button can't start anything. */
+void bench_laptop_used(void);
+
 /* The task's two parts, separate for the host tests. */
 void bench_setup(void);
 void bench_period(void);

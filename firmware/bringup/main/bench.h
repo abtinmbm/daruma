@@ -21,6 +21,10 @@
 #define BENCH_MAX_MS 1000
 #define BENCH_STILL_COUNTS 20 /* 5 degrees: a wheel that should stay still may move this far */
 
+/* Both wheels driven alike: this far apart within the wheel check's window (about 20 rad/s) means that one runs
+ * at full voltage, as with a loose input wire. At 6 V a free wheel turns about 16 rad/s. */
+#define BENCH_APART_COUNTS 80u
+
 typedef enum {
     BENCH_OUTPUTS, /* motors UNPLUGGED: one driver at full voltage each way, long enough to read a meter */
     BENCH_BURST,
@@ -45,7 +49,8 @@ typedef enum {
     BENCH_TURNED,      /* a wheel moved during outputs: a motor is still plugged in */
     BENCH_OTHER_WHEEL, /* the wheel that wasn't meant to move did */
     BENCH_MOTORS,      /* refused by motors.c */
-    BENCH_STUCK        /* didn't start: the button is down, so it couldn't stop the motors */
+    BENCH_STUCK,       /* didn't start: the button is down, so it couldn't stop the motors */
+    BENCH_APART        /* both wheels driven alike, but one much faster than the other */
 } bench_end_t;
 
 typedef struct {
@@ -55,6 +60,7 @@ typedef struct {
     uint32_t battery_mv;
     bool button;                  /* pressed */
     bool stop;                    /* a key was typed */
+    bool laptop;                  /* a command was typed, now or earlier: the button then only stops */
     const bench_program_t *start; /* asked for from the laptop, or NULL */
 } bench_input_t;
 
@@ -71,7 +77,7 @@ typedef struct {
     int32_t left_start, right_start;
     int32_t left_moved, right_moved; /* counts since the start */
     uint32_t lowest_mv;
-    wheel_check_t wheels; /* only to see how far apart they get: it doesn't stop the program */
+    wheel_check_t wheels; /* for how far apart they get. Its own, lower limit isn't used here */
     battery_check_t battery;
     uint32_t pressed_for, released_for; /* periods */
     bool ignore_press;
@@ -80,7 +86,8 @@ typedef struct {
 void bench_init(bench_t *b);
 
 /* One period. *left and *right are the motor voltages for BENCH_DRIVE, otherwise 0. Holding the button for a
- * second and letting go starts BENCH_SERIES, for the test without a laptop. */
+ * second and letting go starts BENCH_SERIES, for the test without a laptop: only until a command is typed, so
+ * that trying the button while looking at the sensors can't start the motors. */
 bench_action_t bench_step(bench_t *b, const bench_input_t *in, float *left, float *right);
 
 /* The caller couldn't do what bench_step said, and turned the motors off. */
