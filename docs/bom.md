@@ -10,7 +10,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 - **Re-cut (item 14b):** both plates, version 2 of the CAD (December 2026): a second pair of strap slots on the top plate, tie slots for the fuse holder, outlines for the parts under the top plate, a front cable notch on the bottom plate for the right motor. Cut from `plates_sheet_v2.dxf` and picked up December 15, at no charge.
 - **Arrived, fits:** the fuse holder (item 9), measured 12.48 × 31.51 × 34.48 mm.
 - **Bought December 21:** foam tape (item 13) and a second strap (13b). **Arrived December 22, trial fit passed:** items 10, 11 and 11a (plate posts, bracket screws, IMU standoffs).
-- **Broken and replaced:** the regulator (item 7). Its GND pin snapped off during assembly on December 26. A pack of 8 small fixed 5 V buck converter boards replaces it ([Amazon.ca](https://www.amazon.ca/dp/B0HMKCB9KJ), listed 5 to 30 V in, 17.5 × 12.2 mm); one is on the robot and gives 4.99 V with no load (`hw.power.buck_board_output_no_load_v`), not measured under load yet. Item 7 and the regulator details in `docs/wiring.md` still describe the first one.
+- **Broken and replaced:** the regulator (item 7). Its GND pin snapped off during assembly on December 26. A pack of 8 small fixed 5 V buck converter boards replaces it ([Amazon.ca](https://www.amazon.ca/dp/B0HMKCB9KJ), listed 5 to 30 V in, 17.5 × 12.2 mm); one is on the robot and gives 4.99 V with no load (`hw.power.buck_board_output_no_load_v`), not measured under load yet. Item 7 below is the first one, as ordered.
 
 ## Required
 
@@ -29,7 +29,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 |---|---|---|---|---|---|
 | 5 | [Adafruit LSM6DSOX 6-DoF IMU (#4438)](https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4438/11497501) | 1 | In-Stock: 143 | Genuine Adafruit (generic LSM6DS3/LSM6DSO boards have a different pinout); headers to solder | 17.75 |
 | 6 | [Adafruit DRV8871 motor driver breakout (#3190)](https://www.digikey.ca/en/products/detail/adafruit-industries-llc/3190/6138098) | **2** | In-Stock: 1,873 | One per motor. 6.5–45 V, two PWM inputs per motor (same scheme as the MDD3A). Peak current trip ~2.1 A from the fitted 30 kΩ R_lim (64/30, TI datasheet Eq. 1), under the motor's 2.3 A listed stall | 22.28 |
-| 7 | [Recom R-78E5.0-0.5 5 V switching regulator](https://www.digikey.ca/en/products/detail/recom-power/R-78E5-0-1-0/2834904) (Digi-Key 945-1648-5-ND; the "1-0" in the link is Digi-Key's page slug, the part is the 0.5 A one) | 1 | In-Stock: 30,835 | Powers the ESP32 from the pack: 7–28 V in, 5 V 0.5 A out, 3-pin drop-in. Ample with Wi-Fi and Bluetooth off; 10 µF (owned) on input and output. Not the R-78E5.0-1.0: it needs 8 V minimum in (Digi-Key, Nov 29), too close to a sagging 8-cell pack | 5.58 |
+| 7 | [Recom R-78E5.0-0.5 5 V switching regulator](https://www.digikey.ca/en/products/detail/recom-power/R-78E5-0-1-0/2834904) (Digi-Key 945-1648-5-ND; the "1-0" in the link is Digi-Key's page slug, the part is the 0.5 A one) | 1 | In-Stock: 30,835 | **Broke during assembly, replaced (see Status).** Powers the ESP32 from the pack: 7–28 V in, 5 V 0.5 A out, 3-pin drop-in. Ample with Wi-Fi and Bluetooth off; 10 µF (owned) on input and output. Not the R-78E5.0-1.0: it needs 8 V minimum in (Digi-Key, Nov 29), too close to a sagging 8-cell pack | 5.58 |
 
 ### Local (Canadian Tire / Home Depot)
 
@@ -61,7 +61,7 @@ Prices are CAD before tax. Stock, price and delivery date were checked on the st
 
 ## Already owned and used
 
-Multimeter, digital calipers, solder kit, electrical tape or heat-shrink, USB-C data cable (for the ESP32; a charge-only cable won't flash it), USB wall adapter (for the battery charger), half-size 30-row breadboard (mounted on the robot for v1 wiring), jumper wires (male and female), 40-pin headers, 100 µF and 10 µF electrolytic capacitors (bulk capacitance at each motor driver and at the regulator; must be rated ≥ 16 V, 25 V preferred, for a ~11.6 V fresh pack), 100 nF ceramic capacitors (battery-sense filter; spares for the motor tabs if brush noise shows up), resistors (100 kΩ + 10 kΩ battery divider; a 330–470 Ω one, if the kit has it, as a test load for the regulator; four 5.1 kΩ pull-downs for the motor driver inputs: the kit has no 4.7 kΩ, and 5.1 kΩ does the same job), buttons (arm/reset), LEDs, buzzer.
+Multimeter, digital calipers, solder kit, electrical tape or heat-shrink, USB-C data cable (for the ESP32; a charge-only cable won't flash it), USB wall adapter (for the battery charger), half-size 30-row breadboard (mounted on the robot for v1 wiring), jumper wires (male and female), 40-pin headers, 100 µF and 10 µF electrolytic capacitors (100 µF: bulk capacitance at each motor driver; 10 µF: planned for the first regulator, not used now; must be rated ≥ 16 V, 25 V preferred, for a ~11.6 V fresh pack), 100 nF ceramic capacitors (battery-sense filter; spares for the motor tabs if brush noise shows up), resistors (100 kΩ + 10 kΩ battery divider; four 5.1 kΩ pull-downs for the motor driver inputs: the kit has no 4.7 kΩ, and 5.1 kΩ does the same job), buttons (arm/reset), LEDs, buzzer.
 
 ## Why these parts
 
@@ -71,6 +71,7 @@ Multimeter, digital calipers, solder kit, electrical tape or heat-shrink, USB-C 
 | LSM6DSOX (raw data) | BNO085 (on-chip fusion) | Writing the sensor fusion is part of the project. |
 | JGB37-520 12 V 30:1 Hall-encoder kit | N20, steppers, gimbal BLDC, DFRobot FIT0186, Pololu 37D | The usual motor in balance-car kits: enough torque, 1320 counts per wheel turn, wheel and bracket included. Steppers lose the motor-model work; BLDC needs field-oriented control; the FIT0186 (Digi-Key) stalls at 7 A (beyond either driver), needs a 5 V encoder supply and separate wheels; Pololu 37D motors cost about twice as much. |
 | 2× Adafruit DRV8871 | Cytron MDD3A, TB6612FNG, L298N | The MDD3A was on backorder at RobotShop and not carried by Canada Robotix or PiShop on Nov 24. The DRV8871 keeps the same two-PWM-per-motor wiring, and its ~2 A regulation protects gearboxes and cells; in simulation the limit left every recorded result unchanged. TB6612 (1.2 A) is too small; the L298N drops ~2 V. |
-| Recom R-78E5.0-0.5 | Waveshare buck module (PiShop) | Same job from the same order as the IMU and drivers (one store fewer); genuine part with a datasheet. |
+| Recom R-78E5.0-0.5 (first regulator, broke) | Waveshare buck module (PiShop) | Same job from the same order as the IMU and drivers (one store fewer); genuine part with a datasheet. |
+| Fixed 5 V buck board (fitted now) | The same Recom again, an adjustable board | The Recom's thin GND pin snapped under stiff 20 AWG wire. This board has holes for the wires and arrived sooner. A bumped trimmer on an adjustable board could put too much voltage on the ESP32. The cost: an unnamed chip without a datasheet. |
 | 8× AA NiMH | 3S LiPo | Safe to charge anywhere, no balance charger; lower top speed is fine for balancing. |
 | Custom acrylic plates | Balancing-robot kit | Kits weren't cheaper and their electronics would be discarded. |

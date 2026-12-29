@@ -2,7 +2,7 @@
 
 **DRAFT.** To be confirmed against the board in hand during bring-up. This file is the single source of truth for pins; firmware must match it.
 
-**Regulator (December 26, 2026):** the R-78E described below broke during assembly. A small fixed 5 V buck converter board has taken its place between the same points (+ block, − block, 5 V lead, breadboard GND rail). With its parts facing up and the coil end at the top, its pads are OUT− top left, OUT+ top right, IN− bottom left and IN+ bottom right. It is taped under the top plate, without the two 10 µF capacitors. The R-78E's pin order below doesn't apply to it.
+**Regulator:** a small fixed 5 V buck converter board (BTFO L43057). It replaced a Recom R-78E5.0-0.5 whose GND pin broke during assembly on December 26, 2026.
 
 ## ESP32-S3-DevKitC-1 pin map
 
@@ -49,17 +49,17 @@
   + lever block (Wago 221-415, under the top plate):
         ├─ left DRV8871 VM      (100 µF across VM/GND in the POWER terminal)
         ├─ right DRV8871 VM     (100 µF across VM/GND in the POWER terminal)
-        ├─ R-78E5.0-0.5 IN      (on flying leads beside the blocks; 10 µF IN-GND and OUT-GND at its pins)
-        │     └─ OUT ─ 5 V lead with a pull-apart jumper joint ─ DevKitC 5V pin
+        ├─ 5 V buck board IN+   (on flying leads beside the − block; no extra capacitors)
+        │     └─ OUT+ ─ 5 V lead with a pull-apart jumper joint ─ DevKitC 5V pin
         └─ 100 kΩ ─ breadboard node ─┬─ 10 kΩ ─ breadboard GND
                                      └─ GPIO1 (+100 nF to GND)
-  − lever block: pack −, left DRV8871 GND, right DRV8871 GND, R-78E GND, rocker lamp lead
-  R-78E GND pin ─ one jumper ─ breadboard GND rail   (the only link between logic ground and the − block)
+  − lever block: pack −, left DRV8871 GND, right DRV8871 GND, 5 V buck board IN−, rocker lamp lead
+  5 V buck board OUT− ─ one jumper ─ breadboard GND rail   (the only link between logic ground and the − block)
 ```
 
-- **Regulator pins:** the dot on the printed face marks pin 1. Printed face toward you, pins down: IN, GND, OUT from left to right (Recom R-78E-0.5 datasheet, 9/2025, page I-3). Under the plate the printed face looks **down**, so the dot can still be read once it is mounted. Go by the dot, never by a position in a picture.
+- **Regulator pads:** the names are printed on the back of the board. Parts toward you, coil end at the top: OUT− top left, OUT+ top right, IN− bottom left, IN+ bottom right. It is taped under the top plate with the parts facing **down** and the OUT end at the back edge. Never bend its wires at the board: they can lever the pads off.
 - **The breadboard never sees pack voltage.** The regulator hangs on its own leads next to the lever blocks, and the 100 kΩ goes straight into the + block, so only 5 V, 3.3 V and the ~1 V divider node reach the breadboard.
-- **Fuse right after the plug.** The only unfused copper is the ~50 mm clip lead (thin, about 24–26 AWG: fine for that length). Everything after the fuse is 20 AWG or the lever blocks.
+- **Fuse right after the plug.** The only unfused copper is the ~50 mm clip lead (thin, gauge not measured: thinner than the 20 AWG after it). Everything after the fuse is 20 AWG or the lever blocks.
 - **One ground path.** Motor current and its return run only through the 20 AWG pairs and the − block. There is no driver-to-breadboard ground wire: the driver inputs share ground with the ESP32 through the − block and the regulator's ground jumper. A loose thick ground wire can then never push motor current through a breadboard jumper.
 - **One 5 V source at a time.** Espressif says to power the DevKitC from USB or from the 5V pin, never both. When USB is plugged in (flashing, tethered tuning), pull the 5 V lead apart at its jumper joint; the pack still powers the drivers and the grounds stay common. For battery-only runs, unplug USB and rejoin the lead. A reading of 4.6–4.8 V on the 5V pin from USB alone doesn't change this: it doesn't prove that either port or the regulator is protected.
 - **Rocker switch:** pre-wired leads (0.5 mm², about 20 AWG). The middle lead is the switched load. Map the other two with a continuity meter before the first power-on: the supply lead goes to the fuse, the lamp lead to the − block. Swapped, the lamp stays lit; a contact pair taken to − blows the fuse.
@@ -68,11 +68,11 @@
 - **Supply thresholds (in `battery_check.h`, read once per control period; starting values, replaced by the sag measured at bring-up):**
   - Refuse to arm when the mean of the last 2 s is below 10.0 V. After charging, be suspicious below 10.4 V at rest (the firmware doesn't check this one). A pack voltage can hide one dead cell, so check every cell on its own too.
   - Disarm and latch when the 2 s mean falls below 9.0 V while running.
-  - Latch all four driver inputs low on the **first** sample below 7.5 V, on a failed reading, or above 13 V (a wrong reading: the 10 kΩ may have come off). The regulator needs 7 V, and the DRV8871 cuts out at 6.1–6.4 V, has no fault pin and restarts by itself.
+  - Latch all four driver inputs low on the **first** sample below 7.5 V, on a failed reading, or above 13 V (a wrong reading: the 10 kΩ may have come off). The DRV8871 cuts out at 6.1–6.4 V, has no fault pin and restarts by itself. The buck board is listed from 5 V in, so the drivers set this limit (the first regulator needed 7 V).
   - The RC filter hides very short dips: a 1 ms dip from 10 V to 6.3 V reads as about 7.5 V. This fault limits a sagging supply; it can't catch every driver dropout. It also sees only the shared + block, not a single driver that lost its own supply wire.
   - Brownout detector at level 4 (about 2.84 V; set in `firmware/sdkconfig.defaults`, checked when `motors.c` compiles).
 
-**Before connecting the board:** with everything unpowered, meter from the breadboard holes to the pads printed on the ESP32: the 5 V lead's hole must beep to 5V and not to any G. Then power the regulator alone, with a 330–470 Ω resistor across its output as a small load, and confirm 4.85–5.15 V (R-78E ±3 %) with the multimeter. The R-78E needs at least 7 V in.
+**Before connecting the board:** with everything unpowered, meter from the breadboard holes to the pads printed on the ESP32: the 5 V lead's hole must beep to 5V and not to any G. Then power the regulator alone, 5 V lead apart, and confirm 4.85–5.15 V with the multimeter. The board on the robot gave 4.99 V with no load (`hw.power.buck_board_output_no_load_v`); under load is pending.
 
 **Charging:** cells come out and go in the charger; the robot has no charge path. Keep the eight cells as a matched set.
 

@@ -108,7 +108,7 @@ There is no hand-drawn CAD. Every hole, slot and cutout is computed in Python ([
 <p align="center"><img src="docs/media/plates_v2.png" width="520" alt="Laser-cut drawing of the two plates: top plate above, bottom plate below; red cut lines, blue engraved outlines"></p>
 <p align="center"><em>The current drawing: top plate above, bottom plate below.</em></p>
 
-The same dimensions feed a 3D model of the whole robot, used to check clearances before cutting. It still shows the first regulator. In the second picture the top deck is removed to show the breadboard and drivers.
+The same dimensions feed a 3D model of the whole robot, used to check clearances before cutting. In the second picture the top deck is removed to show the breadboard and drivers.
 
 <p align="center"><img src="docs/media/model_v2.png" width="520" alt="3D model of the robot: two acrylic decks on black standoffs, battery pack on top, motors and wheels underneath"></p>
 
